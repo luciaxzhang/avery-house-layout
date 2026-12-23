@@ -23,6 +23,8 @@ body {
 
 header { padding: 28px 0 16px; }
 h1 { margin: 0; font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.05; letter-spacing: -0.03em; }
+.title { display: flex; align-items: center; gap: 12px; }
+.title img { flex: none; width: clamp(2.2rem, 5vw, 3rem); height: auto; }
 h2 { margin: 0 0 10px; font-size: 1.6rem; line-height: 1.2; }
 p { margin: 0; max-width: 60ch; }
 header p { margin-top: 8px; max-width: none; font-size: 1.05rem; color: var(--muted); }

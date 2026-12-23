@@ -15,6 +15,15 @@ function chairsAround(m, x, z, radius, count, color, y = 0) {
   }
 }
 
+// A handrail from the top of some steps to the bottom. Both points are at floor level.
+function handrail(m, top, bottom) {
+  const alongX = top[0] !== bottom[0], t = 0.13, color = "#4c6357";
+  const end = ([x, y, z]) => [[-t, -t], [t, -t], [t, t], [-t, t]].map(([a, b]) => alongX ? [x, y + a, z + b] : [x + b, y + a, z]);
+  const up = ([x, y, z]) => [x, y + 3, z];
+  m.solid(end(up(top)), end(up(bottom)), color);
+  for (const [x, y, z] of [top, bottom]) m.box(x, y, z, 0.26, 3, 0.26, color);
+}
+
 // Light-up sign letters. Each stroke is [x1, y1, x2, y2] in a box 3 wide and 5.5 tall.
 const LETTERS = {
   H: [[0.4, 0, 0.4, 5.5], [2.6, 0, 2.6, 5.5], [0.4, 2.75, 2.6, 2.75]],
@@ -190,21 +199,42 @@ function buildDiningHall(m) {
 }
 
 function buildCourtyard(m) {
-  const W = 64, D = 50, UP = 2; // the left side is a couple of feet higher
-  const PAVING = "#bdb4a6", WALL = "#ecdcc0";
-  m.floor(24, W + 8, -8, D, 0, PAVING);
-  m.box(12, 0, 21, 24, UP, 58, PAVING);
-  for (let i = 0; i < 3; i++) m.box(24.75 + i * 1.5, 0, 30, 1.5, UP - (i + 1) * 0.5, 30, i % 2 ? "#d8cebd" : "#a3998a");
+  const W = 64, D = 50, UP = 2; // the dining hall and library sides are a couple of feet higher
+  const PAVING = "#c9c0b1", LOWER = "#aba18f", WALL = "#ecdcc0";
+  const stepColor = (i) => i % 2 ? "#efe6d3" : "#8d8374", stepHeight = (i) => UP - (i + 1) * 0.5;
+  m.floor(24, W + 8, -8, D, 0, LOWER);
+
+  // Dining hall side: two sets of steps, with a ramp between them
+  const RAMP = [27, 36];
+  m.box(9, 0, 21, 18, UP, 58, PAVING);
+  m.box(21, 0, (RAMP[0] - 8) / 2, 6, UP, RAMP[0] + 8, PAVING);
+  m.box(21, 0, (RAMP[1] + D) / 2, 6, UP, D - RAMP[1], PAVING);
+  for (const [from, to] of [[13.5, RAMP[0]], [RAMP[1], D]]) {
+    for (let i = 0; i < 3; i++) m.box(24.75 + i * 1.5, 0, (from + to) / 2, 1.5, stepHeight(i), to - from, stepColor(i));
+  }
+  m.solid([[18, 0, RAMP[0]], [34, 0, RAMP[0]], [34, 0, RAMP[1]], [18, 0, RAMP[1]]],
+    [[18, UP, RAMP[0]], [34, 0.03, RAMP[0]], [34, 0.03, RAMP[1]], [18, UP, RAMP[1]]], "#e0d2b0");
+  for (const z of [15, 20, 43, 48]) handrail(m, [23, UP, z], [29.5, 0, z]);
+
+  // Library side: a raised walkway. Its steps wrap around the corner to the tree,
+  // and another short set goes down toward the arches.
+  m.box(67.5, 0, 16.25, 9, UP, 48.5, PAVING);
+  for (let i = 0; i < 3; i++) {
+    const edge = 63 - i * 1.5;
+    m.box((42 + edge) / 2, 0, 0.75 + i * 1.5, edge - 42, stepHeight(i), 1.5, stepColor(i));
+    m.box(edge - 0.75, 0, 17 + i * 0.75, 1.5, stepHeight(i), 34 - i * 1.5, stepColor(i));
+    m.box(67.5, 0, 41.25 + i * 1.5, 9, stepHeight(i), 1.5, stepColor(i));
+  }
+  for (const z of [5.5, 8]) handrail(m, [63.5, UP, z], [57.5, 0, z]);
+  for (const x of [63.4, 71.4]) handrail(m, [x, UP, 40], [x, 0, 45.5]);
+  for (const z of [11, 23]) { // potted plants on blocks that split up the steps
+    m.box(60.7, 0, z, 4.6, UP, 3, "#cdbfa6");
+    m.cylinder(60.7, UP, z, 0.8, 1.2, 1.7, "#b5603a", 12);
+    m.sphere(60.7, UP + 2.7, z, 1.5, "#7f9a68");
+  }
+  for (const [x, z, size] of [[60.5, 36, 2.1], [60, 39.5, 2.3], [60.5, 43, 2]]) m.sphere(x, 1.2, z, size, "#5f8f4e");
   for (const [x, z] of [[34, 20], [44, 32], [54, 20], [34, 42], [54, 42]]) m.box(x, 0, z, 3, 0.06, 3, "#b7573f");
   for (const [x, z] of [[8, 20], [16, 34], [8, 44]]) m.box(x, UP, z, 3, 0.06, 3, "#b7573f");
-
-  // Handrails on the steps
-  for (const z of [18, 30]) {
-    m.beam([22.5, UP + 3, z], [24, UP + 3, z], 0.25, "#4c6357");
-    m.beam([24, UP + 3, z], [29.5, 3, z], 0.25, "#4c6357");
-    m.beam([22.5, UP, z], [22.5, UP + 3, z], 0.25, "#4c6357");
-    m.beam([29.5, 0, z], [29.5, 3, z], 0.25, "#4c6357");
-  }
 
   // Planter and tree
   m.box(32, 0, 8, 20, UP, 11, "#cdbfa6");
@@ -257,7 +287,10 @@ function buildCourtyard(m) {
 
   // Two-story building on the right, with its own covered walkway. The library is
   // on the ground floor, from z = -2 to 38 (see buildLibrary).
+  // It all sits on the higher level.
   const EAST = W + 32, MIDDLE = W + 20;
+  m.box(MIDDLE, 0, 20, 24, UP, 60, WALL);
+  m.move = ([x, y, z]) => [x, y + UP, z];
   m.box(MIDDLE, 0, -6, 24, 12, 8, WALL);
   m.box(MIDDLE, 0, 44, 24, 12, 12, WALL);
   m.box(W + 8.3, 0, 18, 0.6, 12, 40, WALL);
@@ -275,10 +308,11 @@ function buildCourtyard(m) {
   m.slab([[W + 6.5, 24, -11], [W + 6.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
   m.slab([[EAST + 1.5, 24, -11], [EAST + 1.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
   m.group("");
-  for (const z of [-2, 8, 18, 28, 38, 47]) {
-    for (const s of [-0.9, 0.9]) m.cylinder(W + 0.8, 0, z + s, 0.55, 0.5, 9.8, "#e0c596");
+  m.move = null;
+  for (const z of [-2, 8, 18, 28, 38]) {
+    for (const s of [-0.9, 0.9]) m.cylinder(W + 0.8, UP, z + s, 0.55, 0.5, 8, "#e0c596");
   }
-  m.slab([[W - 0.8, 10, 0], [W - 0.8, 10, 48], [W + 8, 13, 48], [W + 8, 13, 0]], 0.5, TILE_ROOF);
+  m.slab([[W - 0.8, 10.2, 0], [W - 0.8, 10.2, 40], [W + 8, 13.5, 40], [W + 8, 13.5, 0]], 0.5, TILE_ROOF);
 
   // Outside of the dining hall wall, with its glass doors and upper windows
   m.wallX(-10, 50, UP, 24, 0, WALL);
@@ -345,7 +379,7 @@ function buildCourtyard(m) {
   m.group("");
 
   // Tables and umbrellas (the last two are on the higher, dining hall side)
-  for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [55, 40], [9, 20, UP], [9, 38, UP]]) {
+  for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [52, 41], [9, 20, UP], [9, 38, UP]]) {
     m.cylinder(x, y, z, 0.3, 0.3, 2.3, DARK_WOOD);
     m.cylinder(x, y + 2.3, z, 2.1, 2.1, 0.2, "#7a5748");
     m.cylinder(x, y + 2.5, z, 0.12, 0.12, 5, DARK_WOOD);
@@ -570,7 +604,7 @@ const MODEL = {
   views: {
     all: { name: "Everything", center: [27, 0, 20], distance: 238, turn: -0.12, tilt: 0.95 },
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65, hide: ["hallFront", "hallRoof"] },
-    courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
+    courtyard: { name: "Outer courtyard", center: [36, 0, 26], distance: 112, turn: -0.1, tilt: 1.05, hide: ["hallRoof"] },
     library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["upstairs"] },
     kitchen: { name: "Kitchen", center: [-3, 0, -47], distance: 104, turn: 0, tilt: 1.35, hide: ["beams", "upstairs"] },
     fireplace: { name: "Fireplace room", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams", "upstairs"] },
@@ -581,10 +615,14 @@ const MODEL = {
   labels: [
     ["Dining hall", [-20, 3, 20], ["all", "courtyard", "kitchen", "fireplace", "moore-walk"]],
     ["Outer courtyard", [38, 3, 30], ["all", "dining-hall", "kitchen", "moore-walk"]],
-    ["Library", [84, 8, 18], ["all", "courtyard", "moore-walk"]],
-    ["Bookcases", [84.5, 11, -1], ["library"]],
-    ["Doors to courtyard", [73, 5, 23], ["library"]],
-    ["Display case", [96, 13, 12], ["library"]],
+    ["Ramp", [28, 1, 31.5], ["courtyard"]],
+    ["Steps", [18, 2, 19], ["courtyard"]],
+    ["Steps", [18, 2, 45], ["courtyard"]],
+    ["Steps up to library", [68, 13, 30], ["courtyard"]],
+    ["Library", [84, 10, 18], ["all", "courtyard", "moore-walk"]],
+    ["Bookcases", [84.5, 13, -1], ["library"]],
+    ["Doors to courtyard", [73, 7, 23], ["library"]],
+    ["Display case", [96, 15, 12], ["library"]],
     ["Fireplace room", [3, 2, -14], ["all", "courtyard", "kitchen", "fireplace"]],
     ["Kitchen", [-5, 6, -52], ["all", "dining-hall", "courtyard", "fireplace"]],
     ["Hot bar", [-3.5, 6, -39.4], ["kitchen"]],
@@ -626,7 +664,9 @@ const MODEL = {
     m.move = null;
     m.box(-20.5, 0, 20, 41, 1.9, 60, "#bdb4a6");
     buildCourtyard(m);
+    m.move = ([x, y, z]) => [x, y + 2, z]; // the library is on the higher level too
     buildLibrary(m);
+    m.move = null;
     buildFireplaceRoom(m);
     buildKitchen(m);
   },
