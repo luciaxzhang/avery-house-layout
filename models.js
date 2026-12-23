@@ -261,7 +261,7 @@ function buildCourtyard(m) {
 function buildFireplaceRoomAndKitchen(m) {
   const UP = 2, KITCHEN = "#8dbbe0";
   m.box(-26.5, 0, -20, 29, UP, 20, KITCHEN);
-  m.box(-11.5, 0, -36, 59, UP, 12, KITCHEN);
+  m.box(-4.5, 0, -36, 73, UP, 12, KITCHEN);
 
   // Fireplace room, from the one photo of it. Facing the fireplace, the balcony is on the right.
   const RIGHT = 18, WHITE = "#fbf6ea", SLATE = "#7f8078", TRIM = "#cdbfa6", RAIL = "#4f7168";
@@ -290,6 +290,15 @@ function buildFireplaceRoomAndKitchen(m) {
   m.box(RIGHT - 6, UP + 13.4, -19.5, 0.5, 0.3, 19, WOOD);
   for (let z = -28.8; z < -10; z += 1.25) m.box(RIGHT - 6, UP + 10.4, z, 0.15, 3, 0.15, RAIL);
 
+  // Foyer, through that doorway: kitchen doors at the back, restrooms on the right
+  const FOYER = 25, DOOR = "#c9b48e";
+  m.box(FOYER, 0, -20, 14, UP, 20, "#8b9a86");
+  m.box(FOYER, UP, -29.3, 14, 9, 0.8, CREAM);
+  m.wallX(-29, -10, UP, UP + 9, FOYER + 7, CREAM, true);
+  m.box(FOYER - 2, UP, -28.8, 6.6, 7.4, 0.3, FRAME);
+  for (const s of [-1.55, 1.55]) m.box(FOYER - 2 + s, UP, -28.6, 2.9, 7.1, 0.3, DOOR);
+  m.box(FOYER + 6.9, UP, -22, 0.3, 7, 4, "#a9a497");
+
   for (const [x, z] of [[-8, -24], [-4, -17], [4, -21], [8, -14.5]]) {
     m.cylinder(x, UP, z, 0.3, 0.3, 2.3, WOOD);
     m.cylinder(x, UP + 2.3, z, 1.5, 1.5, 0.2, "#6d7f7c");
@@ -310,7 +319,7 @@ const MODEL = {
     all: { name: "Everything", center: [20, 0, 29], distance: 212, turn: -0.12, tilt: 0.95 },
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65 },
     courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
-    kitchen: { name: "Fireplace and kitchen", center: [-3, 6, -22], distance: 64, turn: -0.3, tilt: 0.85, hide: ["beams"] },
+    kitchen: { name: "Fireplace and kitchen", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams"] },
     "moore-walk": { name: "Moore Walk", center: [38, 4, 68], distance: 92, turn: -0.3, tilt: 0.4 },
   },
 
@@ -325,7 +334,10 @@ const MODEL = {
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
     ["Stairs", [-39, 11, 36], ["dining-hall"]],
     ["Balcony", [-39, 12, 6], ["dining-hall"]],
-    ["Balcony", [15, 16, -14], ["kitchen"]],
+    ["Balcony", [15, 14, -25], ["kitchen"]],
+    ["Foyer", [25, 3, -17], ["kitchen"]],
+    ["Kitchen doors", [23, 10, -28.5], ["kitchen"]],
+    ["Restrooms", [32, 8, -21], ["kitchen"]],
     ["Doors to courtyard", [0, 7, 20], ["dining-hall"]],
   ],
 

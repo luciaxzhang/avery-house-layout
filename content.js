@@ -50,7 +50,7 @@ const SITE = {
     {
       id: "kitchen",
       name: "Fireplace room and kitchen",
-      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. The kitchen is behind the fireplace, near the corner where the dining hall meets the courtyard. You can reach it from the dining hall or through the courtyard doors in that corner. [Kitchen in progress: photos coming soon. For now, the floor plan and 3D model only show roughly where it is.]",
+      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. The kitchen is behind the fireplace, near the corner where the dining hall meets the courtyard. To the right of the fireplace room is a foyer, with the kitchen doors at the back and restrooms on the right. You can also reach the kitchen from the dining hall. [Kitchen in progress: photos coming soon. For now, the floor plan and 3D model only show roughly where it is.]",
       details: [],
       photos: [
         { src: "images/kitchen/fireplace-room.jpg", caption: "The fireplace room" },
