@@ -15,9 +15,13 @@ function makePhoto(src, caption, altText) {
   const button = make("button", "", "photo");
   button.type = "button";
   const image = make("img");
-  image.src = src;
+  image.loading = "lazy"; // wait to load until it's nearly on screen
   image.alt = caption || altText;
-  image.onerror = () => button.replaceWith(make("p", `Photo not found: ${src}`, "empty"));
+  image.onerror = () => { // no small copy: use the full photo
+    image.onerror = () => button.replaceWith(make("p", `Photo not found: ${src}`, "empty"));
+    image.src = src;
+  };
+  image.src = src.replace("images/", "images/small/");
   button.append(image);
   button.onclick = () => {
     document.getElementById("viewer-image").src = src;
@@ -70,10 +74,11 @@ for (const space of SITE.spaces) {
   }
   if (!space.photos.length) photos.append(make("p", "Photos coming soon", "empty"));
 
-  section.append(words, photos);
+  section.append(words);
   if (MODELS[space.id]) {
     const model = makeModelViewer(MODELS[space.id]);
     if (model) section.append(model);
   }
+  section.append(photos);
   document.getElementById("spaces").append(section);
 }

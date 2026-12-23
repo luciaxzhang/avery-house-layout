@@ -9,6 +9,10 @@ nothing to install.
 **Change words or photos:** put photos in the matching `images/` folder, then
 edit `content.js`. Instructions are at the top of that file.
 
+**Keep the page fast:** after adding photos, run `sh make-small.sh` (Mac only). It
+makes the small copies in `images/small/` that the page shows first. A photo without
+a small copy still works; it just loads slower.
+
 **Add the real floor plan:** put the image in `images/floor-plan/` and set
 `floorPlan.image` in `content.js`. It replaces the approximate plan drawn in `index.html`.
 

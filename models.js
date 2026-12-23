@@ -17,11 +17,11 @@ function chairsAround(m, x, z, radius, count, color, y = 0) {
 
 const MODELS = {
   "dining-hall": {
-    caption: "Dining hall model. Sizes and table positions are estimates. The near end has a balcony, and the blue frame marks the door to the kitchen.",
-    label: "3D model of the dining hall: round tables, glass doors on the left, staircase on the right, a curtained window between two paintings on the end wall",
+    caption: "Dining hall model. Sizes and table positions are estimates. The stairs lead up to a balcony that wraps around to the kitchen end. The blue frame marks the door to the kitchen.",
+    label: "3D model of the dining hall: round tables, glass doors on the left, a staircase on the right leading up to a wraparound balcony, a curtained window between two paintings on the end wall",
     center: [20, 9, 30],
     distance: 98,
-    view: { turn: 0.35, tilt: 0.55 },
+    view: { turn: -0.5, tilt: 0.6 },
     build(m) {
       const W = 36, L = 60, EAVES = 22, RIDGE = 30;
       m.floor(0, W, 0, L, 0, "#66807f");
@@ -69,9 +69,25 @@ const MODELS = {
         m.box(1.4, 8, z, 0.5, 1.8, 0.8, "#ffc44d");
         m.box(W - 1.1, 8, z, 0.5, 1.8, 0.8, "#ffc44d");
       }
-      for (let i = 0; i < 18; i++) m.box(W + 3, 0, 4 + i * 1.1, 3.8, (i + 1) * 0.65, 1.1, "#4d5f5e");
 
-      // Roof beams and lanterns (the "Roof and balcony" button hides this group)
+      // Stairs climb from near the paintings up to the balcony (floor height 11)
+      const STEPS = 18, STEP = 1.1, TOP_OF_STAIRS = 3.5 + STEPS * STEP;
+      for (let i = 0; i < STEPS; i++) {
+        m.box(W + 2.9, 0, 3.5 + (i + 0.5) * STEP, 4.2, (i + 1) * 11 / STEPS, STEP, i % 2 ? "#4d5f5e" : "#5f7371");
+      }
+      m.beam([W + 1, 3.6, 3.5], [W + 1, 14, TOP_OF_STAIRS], 0.3, WOOD);
+
+      // Balcony: from the top of the stairs along the right side, then across the kitchen end
+      const RAIL = "#4f7168";
+      m.box(W + 2.5, 10, (TOP_OF_STAIRS + L) / 2, 5, 1, L - TOP_OF_STAIRS, CREAM);
+      m.box(W / 2, 10, 56, W, 1, 8, CREAM);
+      m.box(W + 0.2, 14, (TOP_OF_STAIRS + 52.2) / 2, 0.5, 0.3, 52.2 - TOP_OF_STAIRS, WOOD);
+      for (let z = TOP_OF_STAIRS + 0.2; z < 52.2; z += 1.25) m.box(W + 0.2, 11, z, 0.15, 3, 0.15, RAIL);
+      m.box(W / 2, 14, 52.2, W, 0.3, 0.5, WOOD);
+      for (let x = 0.5; x < W; x += 1.25) m.box(x, 11, 52.2, 0.15, 3, 0.15, RAIL);
+      for (const x of [12.75, 23.25]) m.box(x, 0, 52.6, 1.3, EAVES - 1.5, 1.3, CREAM);
+
+      // Roof beams and lanterns (the "Roof beams" button hides this group)
       m.group("beams");
       for (const z of [12, 24, 36, 48]) {
         m.beam([0, EAVES - 1, z], [W, EAVES - 1, z], 1.1, BEAM);
@@ -86,11 +102,6 @@ const MODELS = {
           m.box(x, EAVES - 4.6, z, 0.9, 1.7, 0.9, "#ffc44d");
         }
       }
-      // Balcony at the kitchen end
-      m.box(W / 2, 10, 56, W, 1, 8, CREAM);
-      m.box(W / 2, 14, 52.2, W, 0.3, 0.5, WOOD);
-      for (let x = 0.5; x < W; x += 1.25) m.box(x, 11, 52.2, 0.15, 3, 0.15, "#4f7168");
-      for (const x of [12.75, 23.25]) m.box(x, 0, 52.6, 1.3, EAVES - 1.5, 1.3, CREAM);
       m.group("");
 
       // Kitchen door under the balcony, on the right when facing the paintings

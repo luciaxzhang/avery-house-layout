@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Avery House Layout</title>
-  <meta name="description" content="Photos and a floor plan of the Avery House dining hall, outer courtyard, kitchen area, and Moore Walk.">
+  <meta name="description" content="Photos and a floor plan of the Avery House dining hall, outer courtyard, fireplace room, kitchen area, and Moore Walk.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,10 +14,11 @@
     <p id="intro"></p>
   </header>
 
+  <nav id="space-links" aria-label="Spaces"><a href="#floor-plan">Floor plan</a></nav>
+
   <main>
     <section id="floor-plan" aria-labelledby="plan-heading">
       <h2 id="plan-heading">Floor plan</h2>
-      <nav id="space-links" aria-label="Spaces"></nav>
       <figure id="plan">
         <!-- Approximate plan drawn from photos. Replaced when floorPlan.image is set in content.js. -->
         <svg viewBox="0 -150 960 780" role="group" aria-label="Approximate floor plan with links to each space">
@@ -37,9 +38,9 @@
             <path d="M40 40V-130H500V-40H250V40Z"/>
             <text x="190" y="-72">Kitchen area</text>
           </a>
-          <a href="#kitchen" class="room fireplace" aria-label="Fireplace, in front of the kitchen">
+          <a href="#kitchen" class="room fireplace" aria-label="Fireplace room, in front of the kitchen">
             <rect x="250" y="-40" width="250" height="80"/>
-            <text x="375" y="8">Fireplace</text>
+            <text x="375" y="8">Fireplace room</text>
           </a>
           <a href="#moore-walk" class="room moore-walk" aria-label="Arches and Moore Walk">
             <rect x="40" y="556" width="880" height="60"/>

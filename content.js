@@ -23,7 +23,7 @@ const SITE = {
     {
       id: "dining-hall",
       name: "Dining hall",
-      description: "A tall dining room with exposed wooden roof beams and hanging lantern lights. Glass doors along one side open onto the outer courtyard, a staircase climbs behind the columns on the other, and the end wall has a big curtained window between two colorful paintings, with a projector screen above it. At the opposite end, a balcony looks over the room and a door leads to the kitchen. Seating is at round wooden tables.",
+      description: "A tall dining room with exposed wooden roof beams and hanging lantern lights. Glass doors along one side open onto the outer courtyard, a staircase climbs behind the columns on the other to a wraparound balcony, and the end wall has a big curtained window between two colorful paintings, with a projector screen above it. The balcony continues across the opposite end, above the door to the kitchen. Seating is at round wooden tables.",
       details: [
         // Optional facts, e.g. ["Seats", "120"],
       ],
@@ -31,26 +31,31 @@ const SITE = {
         { src: "images/dining-hall/dining-hall-tables.jpg", caption: "Round tables under the wooden roof beams" },
         { src: "images/dining-hall/dining-hall-group.jpg", caption: "The end wall and staircase, seen from above" },
         { src: "images/dining-hall/dining-hall-doors.jpg", caption: "Doors to the courtyard, with the balcony at left" },
+        { src: "images/dining-hall/dining-hall-balcony.jpg", caption: "The balcony end of the room, set for a dinner" },
+        { src: "images/dining-hall/dining-hall-dinner.jpg", caption: "A dinner event beside the courtyard doors" },
       ],
     },
     {
       id: "courtyard",
       name: "Outer courtyard",
-      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under orange umbrellas. A few steps join its two levels, and covered walkways run along the building. String lights hang along the walkway, and there's room for a projector screen on event nights.",
+      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. A few steps join its two levels, and covered walkways run along the building. String lights hang along the walkway, and there's room for a projector screen on event nights.",
       details: [],
       photos: [
+        { src: "images/courtyard/courtyard-from-above.jpg", caption: "The courtyard and arches from above" },
         { src: "images/courtyard/courtyard-day.jpg", caption: "The courtyard in the daytime. Photo: Caltech" },
         { src: "images/courtyard/courtyard-arches.jpg", caption: "Looking past the tree toward the arches" },
         { src: "images/courtyard/courtyard-from-dining-hall.jpg", caption: "Seen from the dining hall side, with the arches at right" },
         { src: "images/courtyard/courtyard-night.jpg", caption: "The courtyard during an evening event" },
+        { src: "images/courtyard/courtyard-event.jpg", caption: "An event night with the projector screen set up" },
       ],
     },
     {
       id: "kitchen",
-      name: "Kitchen",
-      description: "The kitchen is behind the fireplace, near the corner where the dining hall meets the courtyard. You can reach it from the dining hall or through the courtyard doors in that corner. The floor plan marks only its general area.",
+      name: "Fireplace room and kitchen",
+      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. The kitchen is behind the fireplace, near the corner where the dining hall meets the courtyard. You can reach it from the dining hall or through the courtyard doors in that corner. The floor plan marks only its general area.",
       details: [],
       photos: [
+        { src: "images/kitchen/fireplace-room.jpg", caption: "The fireplace room" },
         { src: "images/kitchen/fireplace-corner.jpg", caption: "The courtyard corner by the fireplace, with a squirrel. The kitchen is behind the fireplace." },
       ],
     },
@@ -60,6 +65,7 @@ const SITE = {
       description: "The courtyard's arches open onto Moore Walk, a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The covered walkways have tile floors, beamed ceilings, and wall lights.",
       details: [],
       photos: [
+        { src: "images/moore-walk/avery-front.jpg", caption: "An Avery House entrance, with the arches stretching along Moore Walk" },
         { src: "images/moore-walk/arches-day.jpg", caption: "The arches from Moore Walk, with the courtyard behind them" },
         { src: "images/moore-walk/hacktech-sign-in.jpg", caption: "Hacktech sign-in under the arches. Sponsors usually set up on the other side." },
         { src: "images/moore-walk/hacktech-check-in-table.jpg", caption: "Looking along the walkway at Hacktech check-in" },
