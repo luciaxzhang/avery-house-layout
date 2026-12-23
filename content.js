@@ -45,7 +45,6 @@ const SITE = {
         { src: "images/courtyard/courtyard-day.jpg", caption: "The courtyard in the daytime. Photo: Caltech" },
         { src: "images/courtyard/courtyard-arches.jpg", caption: "Looking past the tree toward the arches" },
         { src: "images/courtyard/courtyard-from-dining-hall.jpg", caption: "Seen from the dining hall side, with the arches at right" },
-        { src: "images/courtyard/courtyard-night.jpg", caption: "The courtyard during an evening event" },
         { src: "images/courtyard/courtyard-event.jpg", caption: "An event night with the projector screen set up" },
       ],
     },
