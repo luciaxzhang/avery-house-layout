@@ -4,6 +4,7 @@
   --muted: #52646b;
   --dining-hall: #f2c14e;
   --courtyard: #8fc49a;
+  --library: #bda6d6;
   --kitchen: #8dbbe0;
   --moore-walk: #d99681;
 }
@@ -30,6 +31,7 @@ figcaption { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
 
 .dining-hall { --color: var(--dining-hall); }
 .courtyard { --color: var(--courtyard); }
+.library { --color: var(--library); }
 .kitchen { --color: var(--kitchen); }
 .moore-walk { --color: var(--moore-walk); }
 .fireplace { --color: #f3dfc0; }

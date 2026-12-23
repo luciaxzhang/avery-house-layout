@@ -1,7 +1,7 @@
 # Avery House Layout
 
 A one-page site with photos, descriptions, and a floor plan of the Avery House
-dining hall, outer courtyard, kitchen area, and Moore Walk. Plain HTML, CSS, and JavaScript:
+dining hall, outer courtyard, library, kitchen area, and Moore Walk. Plain HTML, CSS, and JavaScript:
 nothing to install.
 
 **See it:** double-click `index.html`.

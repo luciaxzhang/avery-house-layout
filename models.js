@@ -186,20 +186,30 @@ function buildCourtyard(m) {
   for (const x of [4.9, 11.1]) m.box(x, UP, -7.5, 0.5, 7.4, 0.5, "#3f7fb5");
   m.box(8, UP + 7.2, -7.5, 6.7, 0.5, 0.5, "#3f7fb5");
 
-  // Two-story building on the right, with its own covered walkway
-  m.box(W + 13, 0, 20, 10, 24, 60, WALL);
-  for (const z of [0, 12, 24, 36]) {
-    m.box(W + 7.9, 0, z, 0.3, 7.5, 6, FRAME);
-    for (const s of [-1.45, 1.45]) m.box(W + 7.7, 0.4, z + s, 0.2, 6.7, 2.5, "#f3d48a");
+  // Two-story building on the right, with its own covered walkway. The library is
+  // on the ground floor, from z = -2 to 38 (see buildLibrary).
+  const EAST = W + 32, MIDDLE = W + 20;
+  m.box(MIDDLE, 0, -6, 24, 12, 8, WALL);
+  m.box(MIDDLE, 0, 44, 24, 12, 12, WALL);
+  m.box(W + 8.3, 0, 18, 0.6, 12, 40, WALL);
+  for (const z of [3, 13, 23, 33]) {
+    m.box(W + 8.3, 0, z, 1, 7.5, 6, FRAME);
+    for (const s of [-1.45, 1.45]) m.box(W + 8.3, 0.4, z + s, 1.3, 6.7, 2.5, "#f3d48a");
+  }
+  m.group("upstairs"); // the "Upper floor" button hides this group
+  m.box(MIDDLE, 12, 20, 24, 12, 60, WALL);
+  m.wallX(-2, 38, 0, 12, EAST, WALL);
+  for (const z of [3, 13, 23, 33]) {
     m.box(W + 7.9, 15.5, z, 0.3, 4.5, 3.6, FRAME);
     for (const s of [-0.85, 0.85]) m.box(W + 7.7, 15.8, z + s, 0.2, 3.9, 1.4, GLASS);
   }
-  for (const z of [6, 18, 30, 42]) {
+  m.slab([[W + 6.5, 24, -11], [W + 6.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
+  m.slab([[EAST + 1.5, 24, -11], [EAST + 1.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
+  m.group("");
+  for (const z of [-2, 8, 18, 28, 38, 47]) {
     for (const s of [-0.9, 0.9]) m.cylinder(W + 0.8, 0, z + s, 0.55, 0.5, 9.8, "#e0c596");
   }
   m.slab([[W - 0.8, 10, 0], [W - 0.8, 10, 48], [W + 8, 13, 48], [W + 8, 13, 0]], 0.5, TILE_ROOF);
-  m.slab([[W + 6.5, 24, -11], [W + 6.5, 24, 51], [W + 13, 27.5, 51], [W + 13, 27.5, -11]], 0.5, TILE_ROOF);
-  m.slab([[W + 19.5, 24, -11], [W + 19.5, 24, 51], [W + 13, 27.5, 51], [W + 13, 27.5, -11]], 0.5, TILE_ROOF);
 
   // Outside of the dining hall wall, with its glass doors and upper windows
   m.wallX(-10, 50, UP, 24, 0, WALL);
@@ -228,11 +238,12 @@ function buildCourtyard(m) {
 
   // Moore Walk: a wide brick path with grass, trees, and lamps
   m.floor(LEFT, 0, D, OUT, 0, "#87a869");
-  m.floor(LEFT, END, OUT, OUT + 5, 0, "#a5604f");
-  m.floor(LEFT, END, OUT + 5, OUT + 8, 0, "#87a869");
-  m.floor(LEFT, END, OUT + 8, OUT + 22, 0, "#a5604f");
-  m.floor(LEFT, END, OUT + 22, OUT + 29, 0, "#87a869");
-  for (let x = LEFT + 10; x < END; x += 10.25) m.box(x, 0, OUT + 6.5, 5, 1.2, 1.8, "#5f8f4e"); // rose bushes
+  m.floor(END, EAST, D, OUT, 0, "#87a869");
+  m.floor(LEFT, EAST, OUT, OUT + 5, 0, "#a5604f");
+  m.floor(LEFT, EAST, OUT + 5, OUT + 8, 0, "#87a869");
+  m.floor(LEFT, EAST, OUT + 8, OUT + 22, 0, "#a5604f");
+  m.floor(LEFT, EAST, OUT + 22, OUT + 29, 0, "#87a869");
+  for (let x = LEFT + 10; x < EAST; x += 10.25) m.box(x, 0, OUT + 6.5, 5, 1.2, 1.8, "#5f8f4e"); // rose bushes
   for (const x of [-26, 14, 41, 68]) {
     m.cylinder(x, 0, OUT + 23.5, 0.3, 0.2, 9, FRAME, 8);
     m.sphere(x, 9.6, OUT + 23.5, 0.9, "#ffd873");
@@ -254,6 +265,57 @@ function buildCourtyard(m) {
     m.cylinder(x, y + 2.5, z, 0.12, 0.12, 5, DARK_WOOD);
     m.cylinder(x, y + 7, z, 4.2, 0.1, 1.6, ORANGE, 8);
     chairsAround(m, x, z, 3, 4, DARK_WOOD, y);
+  }
+}
+
+// Avery Library: four tables, a fireplace at the far end, and doors to the courtyard.
+// Based on Caltech Dining's photo and room diagram, and Avery's 2026 rotation video.
+function buildLibrary(m) {
+  const LEFT = 72.6, RIGHT = 96, NORTH = -2, CENTER = 84.5, SHELF = "#b5652f", WHITE = "#fbf6ea";
+  m.floor(LEFT, RIGHT, NORTH, 38, 0.06, "#59655f");
+  m.wallX(NORTH, 38, 0, 12, RIGHT - 0.1, CREAM, true);
+  m.wallZ(LEFT, RIGHT, 0, 12, NORTH + 0.05, CREAM);
+
+  // Fireplace with a mantel and portrait, between bookcases
+  m.box(CENTER, 0, NORTH + 0.6, 5, 11, 1, WHITE);
+  m.box(CENTER, 0, NORTH + 1.1, 3.2, 2.8, 0.3, FRAME);
+  m.box(CENTER, 4, NORTH + 1.4, 5, 0.4, 1, WOOD);
+  m.box(CENTER, 5.4, NORTH + 1.2, 2.8, 3.6, 0.3, WOOD);
+  m.box(CENTER, 5.8, NORTH + 1.4, 2.1, 2.8, 0.2, "#2b3440");
+  for (const side of [-1, 1]) {
+    m.box(CENTER + side * 7, 0, NORTH + 0.9, 9, 9.5, 1.6, SHELF);
+    for (const col of [4.6, 7.6]) { // glass doors above, cabinets below
+      const x = CENTER + side * col;
+      m.box(x, 0.4, NORTH + 1.75, 2.7, 2.2, 0.15, "#a65a2a");
+      [3, 5, 7].forEach((y, i) => {
+        m.box(x, y, NORTH + 1.75, 2.6, 1.8, 0.15, "#4a2f22");
+        m.box(x, y, NORTH + 1.85, 2.2, 1.3, 0.15, ["#6f8791", "#d9cfae", "#a8564a"][i]);
+      });
+    }
+  }
+  m.box(RIGHT - 0.9, 0, 2.2, 1.6, 9, 5, SHELF); // open shelves in the corner
+  for (const y of [3, 5, 7]) m.box(RIGHT - 1.7, y, 2.2, 0.2, 1.6, 4.4, "#5a3826");
+
+  // Podium, wood trim along the right wall, and curtains by the last two doors
+  m.box(CENTER, 0, 4, 2.6, 4, 1.8, "#9a3b22");
+  m.box(RIGHT - 0.3, 0, 21.4, 0.4, 2.8, 33, SHELF);
+  for (const z of [19, 27, 29, 37]) m.box(LEFT + 0.7, 0.2, z, 0.5, 9, 1.8, "#f0ead9");
+  m.box(CENTER, 10.6, 2, 9, 0.6, 0.6, WHITE); // rolled-up projector screen
+
+  // Display case on the right wall
+  m.box(RIGHT - 0.7, 3.2, 12, 1, 4.6, 9, WOOD);
+  m.box(RIGHT - 1.9, 2.3, 13, 2, 0.2, 7, "#b9b6ac"); // side table
+  for (const z of [9.9, 14.1]) m.box(RIGHT - 1.2, 3.6, z, 0.2, 3.8, 3.8, GLASS);
+
+  // Four long tables with six chairs each
+  for (const x of [80, 89]) for (const z of [14, 25]) {
+    m.box(x, 2.4, z, 3.8, 0.3, 8, "#c98a45");
+    for (const a of [-1.3, 1.3]) for (const b of [-3.5, 3.5]) m.box(x + a, 0, z + b, 0.4, 2.4, 0.4, "#a86d34");
+    for (const side of [-1, 1]) for (const row of [-2.6, 0, 2.6]) {
+      m.box(x + side * 2.9, 1.4, z + row, 1.4, 0.2, 1.4, "#7a3527");
+      m.box(x + side * 2.9, 0, z + row, 1.1, 1.4, 1.1, "#7a3527");
+      m.box(x + side * 3.6, 1.5, z + row, 0.2, 1.7, 1.4, "#7a3527");
+    }
   }
 }
 
@@ -308,17 +370,18 @@ function buildFireplaceRoomAndKitchen(m) {
 
 const MODEL = {
   caption: "Sizes are estimates from photos. The kitchen is still in progress, so the blue area only marks roughly where it is. The light-up letters are only there for Hacktech.",
-  label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front",
+  label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front, and the library beside the courtyard",
 
   // Buttons that hide a group of parts
-  toggles: { beams: "Roof beams", hallRoof: "Hall roof", event: "Hacktech letters" },
-  hiddenFromAbove: ["beams", "hallRoof"],
+  toggles: { beams: "Roof beams", hallRoof: "Hall roof", upstairs: "Upper floor", event: "Hacktech letters" },
+  hiddenFromAbove: ["beams", "hallRoof", "upstairs"],
 
   // Buttons that zoom in on a space. The names match the ids in content.js.
   views: {
-    all: { name: "Everything", center: [20, 0, 29], distance: 212, turn: -0.12, tilt: 0.95 },
+    all: { name: "Everything", center: [27, 0, 29], distance: 216, turn: -0.12, tilt: 0.95 },
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65 },
     courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
+    library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["upstairs"] },
     kitchen: { name: "Fireplace and kitchen", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams"] },
     "moore-walk": { name: "Moore Walk", center: [38, 4, 68], distance: 92, turn: -0.3, tilt: 0.4 },
   },
@@ -327,6 +390,10 @@ const MODEL = {
   labels: [
     ["Dining hall", [-20, 3, 20], ["all", "courtyard", "kitchen", "moore-walk"]],
     ["Outer courtyard", [38, 3, 30], ["all", "dining-hall", "kitchen", "moore-walk"]],
+    ["Library", [84, 8, 18], ["all", "courtyard", "moore-walk"]],
+    ["Fireplace", [84.5, 11, -1], ["library"]],
+    ["Doors to courtyard", [73, 5, 23], ["library"]],
+    ["Display case", [96, 13, 12], ["library"]],
     ["Fireplace room", [3, 2, -14], ["all", "courtyard", "kitchen"]],
     ["Kitchen [in progress]", [-22, 3, -34], ["all", "dining-hall", "courtyard", "kitchen"]],
     ["Covered hall", [12, 14, 57]],
@@ -349,6 +416,7 @@ const MODEL = {
     m.move = null;
     m.box(-20.5, 0, 20, 41, 1.9, 60, "#bdb4a6");
     buildCourtyard(m);
+    buildLibrary(m);
     buildFireplaceRoomAndKitchen(m);
   },
 };

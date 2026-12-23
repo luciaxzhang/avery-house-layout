@@ -9,7 +9,7 @@
 
 const SITE = {
   title: "Avery House Layout",
-  intro: "Photos, a 3D model, and a floor plan of the dining hall, outer courtyard, kitchen area, and the arches along Moore Walk.",
+  intro: "Photos, a 3D model, and a floor plan of the dining hall, outer courtyard, library, kitchen area, and the arches along Moore Walk.",
 
   floorPlan: {
     // Put your real plan in images/floor-plan/ and write its path here,
@@ -45,6 +45,15 @@ const SITE = {
         { src: "images/courtyard/courtyard-arches.jpg", caption: "Looking past the tree toward the arches" },
         { src: "images/courtyard/courtyard-umbrella.jpg", caption: "A table by the arches at night" },
         { src: "images/courtyard/courtyard-event.jpg", caption: "An event night with the projector screen set up" },
+      ],
+    },
+    {
+      id: "library",
+      name: "Library",
+      description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. It has four rectangular wood tables and a display case on the right-hand wall. At the north end are glass-front bookcases on both sides of a fireplace, where a projector screen comes down from the ceiling.",
+      details: [["Size", "About 900 square feet"], ["Seats", "24 at the tables, about 70 chairs in all"]],
+      photos: [
+        { src: "images/library/library-dinner.jpg", caption: "The library set for a dinner. Photo: Caltech Dining" },
       ],
     },
     {
