@@ -49,6 +49,9 @@ section { scroll-margin-top: 60px; }
 .tree { fill: #5f8f4e; stroke: var(--ink); stroke-width: 2; }
 .steps path { fill: none; stroke: var(--ink); stroke-width: 2; }
 .openings { stroke: var(--courtyard); stroke-width: 10; }
+.openings.outside { stroke: var(--paper); }
+.hall { --color: #c98a6f; }
+.hall text { font-size: 24px; }
 .arches rect { fill: var(--ink); }
 .doors { stroke: var(--paper); stroke-width: 9; }
 .notes text { fill: var(--ink); font-size: 20px; text-anchor: middle; pointer-events: none; }

@@ -227,7 +227,7 @@ function makeModelViewer(model) {
   addButton("From above", () => { Object.assign(view, { turn: 0, tilt: TOP, zoom: 1 }); showBeams(false); });
   addButton("Zoom in", () => { view.zoom = Math.min(3, view.zoom * 1.25); });
   addButton("Zoom out", () => { view.zoom = Math.max(0.6, view.zoom / 1.25); });
-  const beamButton = beams && addButton("Roof beams", () => showBeams(!beams.visible));
+  const beamButton = beams && addButton(model.toggle || "Roof beams", () => showBeams(!beams.visible));
   showBeams(true);
 
   new ResizeObserver(draw).observe(canvas);

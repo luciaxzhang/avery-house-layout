@@ -128,16 +128,17 @@ const MODELS = {
   },
 
   courtyard: {
-    caption: "Outer courtyard model. Sizes are estimates. The wall on the left is the dining hall. The blue area at the back marks the general kitchen area, behind the fireplace.",
-    label: "3D model of the courtyard: tree and covered walkway at the back, two-story building on the right, dining hall wall on the left, row of arches at the front",
-    center: [38, 4, 22],
-    distance: 124,
+    caption: "Outer courtyard model. Sizes are estimates. The covered hall runs between the courtyard and Moore Walk, the brick path at the front. The wall on the left is the dining hall, and the blue area at the back marks the general kitchen area.",
+    label: "3D model of the courtyard: tree and covered walkway at the back, two-story building on the right, dining hall wall on the left, covered hall with arches on both sides at the front, and Moore Walk with trees and lamps outside it",
+    toggle: "Hall roof",
+    center: [40, 0, 40],
+    distance: 162,
     view: { turn: -0.35, tilt: 0.62 },
     build(m) {
       const W = 64, D = 50, UP = 2; // the left side is a couple of feet higher
       const PAVING = "#bdb4a6", WALL = "#ecdcc0";
-      m.floor(24, W + 8, -8, D + 6, 0, PAVING);
-      m.box(12, 0, 24, 24, UP, 64, PAVING);
+      m.floor(24, W + 8, -8, D, 0, PAVING);
+      m.box(12, 0, 21, 24, UP, 58, PAVING);
       for (let i = 0; i < 3; i++) m.box(24.75 + i * 1.5, 0, 30, 1.5, UP - (i + 1) * 0.5, 30, i % 2 ? "#d8cebd" : "#a3998a");
       for (const [x, z] of [[34, 20], [44, 32], [54, 20], [34, 42], [54, 42]]) m.box(x, 0, z, 3, 0.06, 3, "#b7573f");
       for (const [x, z] of [[8, 20], [16, 34], [8, 44]]) m.box(x, UP, z, 3, 0.06, 3, "#b7573f");
@@ -194,17 +195,40 @@ const MODELS = {
 
       // Dining hall wall on the left
       m.wallX(-8, 50, UP, 24, 0, WALL);
+      m.wallX(50, D + 14, 0, 15, 0, WALL);
       for (const z of [0, 14, 28, 42]) {
         m.wallX(z - 3.2, z + 3.2, UP, UP + 8, 0.1, FRAME);
         for (const s of [-1.55, 1.55]) m.wallX(z + s - 1.35, z + s + 1.35, UP + 0.4, UP + 7.6, 0.2, "#f3d48a");
         m.wallX(z - 2.8, z + 2.8, 14, 20, 0.1, GLASS);
       }
 
-      // Moore Walk, outside the arches
-      m.floor(0, W + 8, 56, 70, 0, "#a5604f");
+      // Covered hall: arches to the courtyard on one side and Moore Walk on the other.
+      // On the right it continues past the two-story building, which has windows there.
+      const OUT = D + 14, END = W + 18;
+      m.floor(0, END, D, OUT, 0.05, "#9c4b38");
+      m.arcade(0, W + 8, D, D + 2.5, 15, 7, "#f3e8d3");
+      m.arcade(0, END, OUT - 2.5, OUT, 15, 8, "#f3e8d3");
+      for (const x of [W + 11, W + 15]) m.wallZ(x - 1.2, x + 1.2, 4, 9, D + 0.1, FRAME);
+      for (let i = 0; i < 2; i++) m.box(15.4, 0, D + 3.2 + i * 1.4, 6, UP - (i + 1) * 0.67, 1.4, "#cdbfa6"); // steps up to the higher side
+      for (let i = 1; i < 8; i++) m.box(i * 10.25, 7, OUT - 2.8, 0.9, 1.8, 0.5, "#ffc44d"); // wall lights
+      m.group("beams"); // the "Hall roof" button hides this group
+      m.box(END / 2, 13.6, D + 7, END, 0.8, 9, "#d9cbb0");
+      for (let i = 1; i < 8; i++) m.box(i * 10.25, 12.6, D + 7, 1.2, 1, 9, "#e8dcc4");
+      m.group("");
 
-      // Row of arches at the front
-      m.arcade(4, W, D, D + 5, 15, 6, "#f3e8d3");
+      // Moore Walk: a wide brick path with grass, trees, and lamps
+      m.floor(0, END, OUT, OUT + 6, 0, "#87a869");
+      m.floor(0, END, OUT + 6, OUT + 22, 0, "#a5604f");
+      m.floor(0, END, OUT + 22, OUT + 29, 0, "#87a869");
+      for (let x = 10; x < END; x += 10.25) m.box(x, 0, OUT + 2, 5, 1.8, 2, "#5f8f4e"); // hedges
+      for (const x of [14, 41, 68]) {
+        m.cylinder(x, 0, OUT + 23.5, 0.3, 0.2, 9, FRAME, 8);
+        m.sphere(x, 9.6, OUT + 23.5, 0.9, "#ffd873");
+      }
+      for (const [x, z] of [[4, 26], [27, 26], [55, 26], [79, 26]]) {
+        m.cylinder(x, 0, OUT + z, 0.6, 0.4, 5, "#5b4a3e", 8);
+        m.sphere(x, 7.5, OUT + z, 3.6, "#6f9a5b");
+      }
 
       // Tables and umbrellas (the last two are on the higher, dining hall side)
       for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [55, 40], [9, 20, UP], [9, 38, UP]]) {

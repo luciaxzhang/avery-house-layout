@@ -37,7 +37,7 @@ const SITE = {
     {
       id: "courtyard",
       name: "Outer courtyard",
-      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. A few steps join its two levels, and covered walkways run along the building. There's room for a projector screen on event nights.",
+      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. A few steps join its two levels, and covered walkways run along the building. A covered hall behind the arches leads out to Moore Walk. There's room for a projector screen on event nights.",
       details: [],
       photos: [
         { src: "images/courtyard/courtyard-from-above.jpg", caption: "The courtyard and arches from above" },
@@ -60,16 +60,16 @@ const SITE = {
     {
       id: "moore-walk",
       name: "Arches and Moore Walk",
-      description: "The courtyard's arches open onto Moore Walk, a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The covered walkways have tile floors, beamed ceilings, and wall lights.",
+      description: "This is all one connected area. A covered hall runs between the courtyard and Moore Walk, with arches opening onto each. Moore Walk is a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The hall has a tile floor, a beamed ceiling, and wall lights.",
       details: [],
       photos: [
-        { src: "images/moore-walk/avery-front.jpg", caption: "An Avery House entrance, with the arches stretching along Moore Walk" },
+        { src: "images/moore-walk/avery-front.jpg", caption: "The outside of Avery House, with the arches stretching along Moore Walk" },
         { src: "images/moore-walk/arches-day.jpg", caption: "The arches from Moore Walk, with the courtyard behind them" },
         { src: "images/moore-walk/hacktech-sign-in.jpg", caption: "Hacktech sign-in under the arches. Sponsors usually set up on the other side." },
-        { src: "images/moore-walk/hacktech-check-in-table.jpg", caption: "Looking along the walkway at Hacktech check-in" },
-        { src: "images/moore-walk/hacktech-sponsor-booth.jpg", caption: "A Hacktech sponsor booth under the arches" },
-        { src: "images/moore-walk/hacktech-evening-table.jpg", caption: "Check-in table at night, with the courtyard steps behind" },
-        { src: "images/moore-walk/arcade-inside.jpg", caption: "Inside a covered walkway" },
+        { src: "images/moore-walk/hacktech-check-in-table.jpg", caption: "Hacktech check-in, looking along the covered hall" },
+        { src: "images/moore-walk/hacktech-sponsor-booth.jpg", caption: "A Hacktech sponsor booth in the same hall" },
+        { src: "images/moore-walk/hacktech-evening-table.jpg", caption: "Hacktech check-in at night in the covered hall, with the courtyard steps behind" },
+        { src: "images/moore-walk/arcade-inside.jpg", caption: "Farther along the same covered hall" },
         { src: "images/moore-walk/arches-event.jpg", caption: "The arches from outside, during Hacktech" },
         { src: "images/moore-walk/arched-walkway.jpg", caption: "Arched walkway at dusk" },
         { src: "images/moore-walk/moore-walk-morning.jpg", caption: "Moore Walk with the moon low in the sky" },
