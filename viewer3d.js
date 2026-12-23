@@ -236,18 +236,22 @@ function makeModelViewer(model) {
     controls.append(button);
     return button;
   };
-  const beams = parts.find((part) => part.name === "beams");
-  const showBeams = (visible) => {
-    if (!beams) return;
-    beams.visible = visible;
-    beamButton.setAttribute("aria-pressed", visible);
+  // Parts that can be hidden with a button
+  const toggles = {};
+  const show = (name, visible) => {
+    if (!toggles[name]) return;
+    toggles[name].part.visible = visible;
+    toggles[name].button.setAttribute("aria-pressed", visible);
   };
-  addButton("3D view", () => { Object.assign(view, model.view, { zoom: 1 }); showBeams(true); });
-  addButton("From above", () => { Object.assign(view, { turn: 0, tilt: TOP, zoom: 1 }); showBeams(false); });
+  addButton("3D view", () => { Object.assign(view, model.view, { zoom: 1 }); show("beams", true); });
+  addButton("From above", () => { Object.assign(view, { turn: 0, tilt: TOP, zoom: 1 }); show("beams", false); });
   addButton("Zoom in", () => { view.zoom = Math.min(3, view.zoom * 1.25); });
   addButton("Zoom out", () => { view.zoom = Math.max(0.6, view.zoom / 1.25); });
-  const beamButton = beams && addButton(model.toggle || "Roof beams", () => showBeams(!beams.visible));
-  showBeams(true);
+  for (const [name, text] of Object.entries(model.toggles || {})) {
+    const part = parts.find((item) => item.name === name);
+    toggles[name] = { part, button: addButton(text, () => show(name, !part.visible)) };
+    show(name, true);
+  }
 
   new ResizeObserver(draw).observe(canvas);
   const figure = make("figure", "", "model");

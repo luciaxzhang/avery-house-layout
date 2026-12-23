@@ -15,10 +15,35 @@ function chairsAround(m, x, z, radius, count, color, y = 0) {
   }
 }
 
+// Light-up sign letters. Each stroke is [x1, y1, x2, y2] in a box 3 wide and 5.5 tall.
+const LETTERS = {
+  H: [[0.4, 0, 0.4, 5.5], [2.6, 0, 2.6, 5.5], [0.4, 2.75, 2.6, 2.75]],
+  A: [[0.3, 0, 1.5, 5.5], [2.7, 0, 1.5, 5.5], [0.8, 1.7, 2.2, 1.7]],
+  C: [[2.7, 5.1, 0.4, 5.1], [0.4, 5.5, 0.4, 0], [0.4, 0.4, 2.7, 0.4]],
+  K: [[0.4, 0, 0.4, 5.5], [0.4, 2.4, 2.6, 5.3], [0.9, 3, 2.7, 0.2]],
+  T: [[0, 5.1, 3, 5.1], [1.5, 0, 1.5, 5.1]],
+  E: [[0.4, 0, 0.4, 5.5], [0.4, 5.1, 2.7, 5.1], [0.4, 2.75, 2.3, 2.75], [0.4, 0.4, 2.7, 0.4]],
+};
+
+function lightUpSign(m, text, centerX, z, spacing = 4.2) {
+  [...text].forEach((letter, i) => {
+    const left = centerX + (i - (text.length - 1) / 2) * spacing - 1.5;
+    for (const [x1, y1, x2, y2] of LETTERS[letter]) {
+      m.beam([left + x1, y1, z], [left + x2, y2, z], 0.8, "#ffffff");
+      const bulbs = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 1.1));
+      for (let b = 0; b < bulbs; b++) {
+        const t = (b + 0.5) / bulbs;
+        m.box(left + x1 + (x2 - x1) * t, y1 + (y2 - y1) * t - 0.17, z + 0.45, 0.34, 0.34, 0.2, "#ffd95e");
+      }
+    }
+  });
+}
+
 const MODELS = {
   "dining-hall": {
     caption: "Dining hall model. Sizes and table positions are estimates. The stairs lead up to a balcony that wraps around to the kitchen end. The blue frame marks the door to the kitchen.",
     label: "3D model of the dining hall: round tables, glass doors on the left, a staircase on the right leading up to a wraparound balcony, a curtained window between two paintings on the end wall",
+    toggles: { beams: "Roof beams" },
     labels: [["Stairs", 39, 9, 14], ["Balcony", 12, 11, 56], ["To kitchen", 30.5, 4, 60], ["To courtyard", 0, 5, 30]],
     center: [20, 9, 30],
     distance: 98,
@@ -129,10 +154,10 @@ const MODELS = {
   },
 
   courtyard: {
-    caption: "Outer courtyard model. Sizes are estimates. The covered hall runs between the courtyard and Moore Walk, the brick path at the front. The wall on the left is the dining hall, and the blue block at the back marks roughly where the kitchen is, not its real shape.",
+    caption: "Outer courtyard model. Sizes are estimates. The covered hall runs between the courtyard and Moore Walk, the brick path at the front. The light-up letters are only there for Hacktech. The wall on the left is the dining hall, and the blue block at the back marks roughly where the kitchen is, not its real shape.",
     label: "3D model of the courtyard: tree and covered walkway at the back, two-story building on the right, dining hall wall on the left, covered hall with arches on both sides at the front, and Moore Walk with trees and lamps outside it",
-    toggle: "Hall roof",
-    labels: [["Kitchen area", -2, 6, -24], ["Dining hall", 0, 8, 42], ["Covered hall", 41, 15, 57], ["Moore Walk", 41, 0, 78]],
+    toggles: { beams: "Hall roof", event: "Hacktech letters" },
+    labels: [["Kitchen area", -2, 6, -24], ["Dining hall", 0, 8, 42], ["Covered hall", 41, 15, 57], ["Moore Walk", 41, 0, 80]],
     center: [40, 0, 34],
     distance: 176,
     view: { turn: -0.35, tilt: 0.62 },
@@ -219,10 +244,11 @@ const MODELS = {
       m.group("");
 
       // Moore Walk: a wide brick path with grass, trees, and lamps
-      m.floor(0, END, OUT, OUT + 6, 0, "#87a869");
-      m.floor(0, END, OUT + 6, OUT + 22, 0, "#a5604f");
+      m.floor(0, END, OUT, OUT + 5, 0, "#a5604f");
+      m.floor(0, END, OUT + 5, OUT + 8, 0, "#87a869");
+      m.floor(0, END, OUT + 8, OUT + 22, 0, "#a5604f");
       m.floor(0, END, OUT + 22, OUT + 29, 0, "#87a869");
-      for (let x = 10; x < END; x += 10.25) m.box(x, 0, OUT + 2, 5, 1.8, 2, "#5f8f4e"); // hedges
+      for (let x = 10; x < END; x += 10.25) m.box(x, 0, OUT + 6.5, 5, 1.2, 1.8, "#5f8f4e"); // rose bushes
       for (const x of [14, 41, 68]) {
         m.cylinder(x, 0, OUT + 23.5, 0.3, 0.2, 9, FRAME, 8);
         m.sphere(x, 9.6, OUT + 23.5, 0.9, "#ffd873");
@@ -231,6 +257,11 @@ const MODELS = {
         m.cylinder(x, 0, OUT + z, 0.6, 0.4, 5, "#5b4a3e", 8);
         m.sphere(x, 7.5, OUT + z, 3.6, "#6f9a5b");
       }
+
+      // Light-up letters, set up in front of the arches for Hacktech
+      m.group("event"); // the "Hacktech letters" button hides this group
+      lightUpSign(m, "HACKTECH", 41, OUT + 2.8);
+      m.group("");
 
       // Tables and umbrellas (the last two are on the higher, dining hall side)
       for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [55, 40], [9, 20, UP], [9, 38, UP]]) {
