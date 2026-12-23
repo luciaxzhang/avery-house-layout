@@ -204,17 +204,28 @@ function buildCourtyard(m) {
   const stepColor = (i) => i % 2 ? "#efe6d3" : "#8d8374", stepHeight = (i) => UP - (i + 1) * 0.5;
   m.floor(24, W + 8, -8, D, 0, LOWER);
 
-  // Dining hall side: two sets of steps, with a ramp between them
-  const RAMP = [27, 36];
-  m.box(9, 0, 21, 18, UP, 58, PAVING);
-  m.box(21, 0, (RAMP[0] - 8) / 2, 6, UP, RAMP[0] + 8, PAVING);
-  m.box(21, 0, (RAMP[1] + D) / 2, 6, UP, D - RAMP[1], PAVING);
-  for (const [from, to] of [[13.5, RAMP[0]], [RAMP[1], D]]) {
-    for (let i = 0; i < 3; i++) m.box(24.75 + i * 1.5, 0, (from + to) / 2, 1.5, stepHeight(i), to - from, stepColor(i));
+  // Dining hall side: a thin ramp runs lengthwise between two sets of steps. It climbs from
+  // the arches (z = 45) to the tree (z = 16), so the steps beside it taper off along the way.
+  const RAMP = "#e0d2b0", rampHeight = (z) => Math.min(UP, Math.max(0, UP * (45 - z) / 29));
+  const slope = (x0, x1, z0, z1, color) => {
+    const [y0, y1] = [rampHeight(z0), Math.max(0.03, rampHeight(z1))];
+    m.solid([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], [[x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1]], color);
+  };
+  m.box(10, 0, 21, 20, UP, 58, PAVING);
+  m.box(22.25, 0, 4, 4.5, UP, 24, PAVING);
+  m.box(26.5, 0, 14.75, 4, UP, 2.5, PAVING);
+  slope(24.5, 28.5, 16, 45, RAMP);
+  for (let i = 0; i < 3; i++) {
+    const height = stepHeight(i), meets = 45 - 14.5 * height; // where the ramp is as high as this step
+    const down = 28.5 + i * 1.5, up = 20 + i * 1.5;
+    m.box(down + 0.75, 0, (13.5 + meets) / 2, 1.5, height, meets - 13.5, stepColor(i)); // from the ramp down to the middle
+    slope(down, down + 1.5, meets, 45, LOWER);
+    m.box(up + 0.75, 0, (meets + D) / 2, 1.5, height, D - meets, stepColor(i)); // from the ramp up to the dining hall
+    slope(up, up + 1.5, 16, meets, PAVING);
   }
-  m.solid([[18, 0, RAMP[0]], [34, 0, RAMP[0]], [34, 0, RAMP[1]], [18, 0, RAMP[1]]],
-    [[18, UP, RAMP[0]], [34, 0.03, RAMP[0]], [34, 0.03, RAMP[1]], [18, UP, RAMP[1]]], "#e0d2b0");
-  for (const z of [15, 20, 43, 48]) handrail(m, [23, UP, z], [29.5, 0, z]);
+  m.box(22.25, 0, 41, 4.5, UP, 2.5, "#cdbfa6"); // block in the middle of the steps
+  for (const z of [15, 19.5]) handrail(m, [28, rampHeight(z), z], [33.5, 0, z]);
+  for (const z of [45.2, 48.6]) handrail(m, [19, UP, z], [25, 0, z]);
 
   // Library side: a raised walkway. Its steps wrap around the corner to the tree,
   // and another short set goes down toward the arches.
@@ -233,7 +244,7 @@ function buildCourtyard(m) {
     m.sphere(60.7, UP + 2.7, z, 1.5, "#7f9a68");
   }
   for (const [x, z, size] of [[60.5, 36, 2.1], [60, 39.5, 2.3], [60.5, 43, 2]]) m.sphere(x, 1.2, z, size, "#5f8f4e");
-  for (const [x, z] of [[34, 20], [44, 32], [54, 20], [34, 42], [54, 42]]) m.box(x, 0, z, 3, 0.06, 3, "#b7573f");
+  for (const [x, z] of [[37, 20], [44, 32], [54, 20], [37, 44], [54, 42]]) m.box(x, 0, z, 3, 0.06, 3, "#b7573f");
   for (const [x, z] of [[8, 20], [16, 34], [8, 44]]) m.box(x, UP, z, 3, 0.06, 3, "#b7573f");
 
   // Planter and tree
@@ -274,7 +285,7 @@ function buildCourtyard(m) {
   slanted(0, -0.3, UP, 17, 10, 0.6, WALL);
   slanted(0, 0.1, UP, 8, 7.6, 0.3, FRAME);
   for (const s of [-1.95, 1.95]) slanted(s, 0.3, UP + 0.4, 3.5, 6.8, 0.2, GLASS);
-  m.group("upstairs");
+  m.group("upstairs"); // the "Upper floor" button hides this group
   slanted(0, -0.3, UP + 10, 17, 11, 0.6, WALL);
   slanted(0, 0.1, 14, 8, 6, 0.3, FRAME);
   slanted(0, 0.3, 14.3, 7.4, 5.4, 0.2, "#e9c98c");
@@ -285,29 +296,22 @@ function buildCourtyard(m) {
   m.box(19, 15.3, -9.7, 3.8, 4.9, 0.2, "#f3d48a");
   m.group("");
 
-  // Two-story building on the right, with its own covered walkway. The library is
-  // on the ground floor, from z = -2 to 38 (see buildLibrary).
+  // Building on the right, with its own covered walkway. The library is on the ground
+  // floor, from z = -2 to 38 (see buildLibrary). The dorms above it are left out.
   // It all sits on the higher level.
   const EAST = W + 32, MIDDLE = W + 20;
   m.box(MIDDLE, 0, 20, 24, UP, 60, WALL);
   m.move = ([x, y, z]) => [x, y + UP, z];
   m.box(MIDDLE, 0, -6, 24, 12, 8, WALL);
-  m.box(MIDDLE, 0, 44, 24, 0.5, 12, WALL); // the rest is in "upstairs" so it can be hidden to show the library
+  m.box(MIDDLE, 0, 44, 24, 0.5, 12, WALL); // the rest is in "libraryWalls" below
   m.box(W + 8.3, 0, 18, 0.6, 12, 40, WALL);
   for (const z of [3, 13, 23, 33]) {
     m.box(W + 8.3, 0, z, 1, 7.5, 6, FRAME);
     for (const s of [-1.45, 1.45]) m.box(W + 8.3, 0.4, z + s, 1.3, 6.7, 2.5, "#f3d48a");
   }
-  m.group("upstairs"); // the "Upper floor" button hides this group
+  m.group("libraryWalls"); // the "Library walls" button hides this group
   m.box(MIDDLE, 0.5, 44, 24, 11.5, 12, WALL);
-  m.box(MIDDLE, 12, 20, 24, 12, 60, WALL);
   m.wallX(-2, 38, 0, 12, EAST, WALL);
-  for (const z of [3, 13, 23, 33]) {
-    m.box(W + 7.9, 15.5, z, 0.3, 4.5, 3.6, FRAME);
-    for (const s of [-0.85, 0.85]) m.box(W + 7.7, 15.8, z + s, 0.2, 3.9, 1.4, GLASS);
-  }
-  m.slab([[W + 6.5, 24, -11], [W + 6.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
-  m.slab([[EAST + 1.5, 24, -11], [EAST + 1.5, 24, 51], [MIDDLE, 29, 51], [MIDDLE, 29, -11]], 0.5, TILE_ROOF);
   m.group("");
   m.move = null;
   for (const z of [-2, 8, 18, 28, 38]) {
@@ -324,12 +328,12 @@ function buildCourtyard(m) {
   }
 
   // Covered hall: arches to the courtyard on one side and Moore Walk on the other.
-  // On the right it continues past the two-story building, which has windows there.
+  // On the right it continues past the library building, which has windows there.
   const OUT = D + 14, END = W + 18, LEFT = -41;
   m.floor(LEFT, END, D, OUT, 0.05, "#9c4b38");
   m.arcade(0, W + 8, D, D + 2.5, 15, 7, "#f3e8d3");
   m.arcade(0, END, OUT - 2.5, OUT, 15, 8, "#f3e8d3");
-  m.group("upstairs");
+  m.group("libraryWalls");
   for (const x of [W + 11, W + 15]) m.wallZ(x - 1.2, x + 1.2, 4, 9, D + 0.1, FRAME);
   m.group("");
   for (let i = 0; i < 7; i++) { // only the arch by the steps is open; the others have a ledge
@@ -611,7 +615,7 @@ const MODEL = {
   label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front, and the library beside the courtyard",
 
   // Buttons that hide a group of parts
-  toggles: { beams: "Roof beams", hallRoof: "Hall roof", hallFront: "Hall by dining hall", upstairs: "Upper floor", event: "Hacktech letters" },
+  toggles: { beams: "Roof beams", hallRoof: "Hall roof", hallFront: "Hall by dining hall", upstairs: "Upper floor", libraryWalls: "Library walls", event: "Hacktech letters" },
   hiddenFromAbove: ["beams", "hallRoof", "upstairs"],
 
   // Buttons that zoom in on a space. The names match the ids in content.js.
@@ -619,7 +623,7 @@ const MODEL = {
     all: { name: "Everything", center: [27, 0, 20], distance: 238, turn: -0.12, tilt: 0.95 },
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65, hide: ["hallFront", "hallRoof"] },
     courtyard: { name: "Outer courtyard", center: [36, 0, 26], distance: 112, turn: -0.1, tilt: 1.05, hide: ["hallRoof"] },
-    library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["upstairs"] },
+    library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["libraryWalls"] },
     kitchen: { name: "Kitchen", center: [-3, 0, -47], distance: 104, turn: 0, tilt: 1.35, hide: ["beams", "upstairs"] },
     fireplace: { name: "Fireplace room", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams", "upstairs"] },
     "moore-walk": { name: "Moore Walk", center: [18, 4, 64], distance: 118, turn: -0.25, tilt: 0.4 },
@@ -629,9 +633,9 @@ const MODEL = {
   labels: [
     ["Dining hall", [-20, 3, 20], ["all", "courtyard", "kitchen", "fireplace", "moore-walk"]],
     ["Outer courtyard", [38, 3, 30], ["all", "dining-hall", "kitchen", "moore-walk"]],
-    ["Ramp", [28, 1, 31.5], ["courtyard"]],
-    ["Steps", [18, 2, 19], ["courtyard"]],
-    ["Steps", [18, 2, 45], ["courtyard"]],
+    ["Ramp", [26.5, 1.5, 32], ["courtyard"]],
+    ["Steps", [35, 1, 19], ["courtyard"]],
+    ["Steps", [16, 2, 45], ["courtyard"]],
     ["Steps up to library", [68, 13, 30], ["courtyard"]],
     ["Library", [84, 10, 18], ["all", "courtyard", "moore-walk"]],
     ["Bookcases", [84.5, 13, -1], ["library"]],
