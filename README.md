@@ -1,0 +1,16 @@
+# Avery House Layout
+
+A one-page site with photos, descriptions, and a floor plan of the Avery House
+dining hall, outer courtyard, kitchen area, and Moore Walk. Plain HTML, CSS, and JavaScript:
+nothing to install.
+
+**See it:** double-click `index.html`.
+
+**Change words or photos:** put photos in the matching `images/` folder, then
+edit `content.js`. Instructions are at the top of that file.
+
+**Add the real floor plan:** put the image in `images/floor-plan/` and set
+`floorPlan.image` in `content.js`. It replaces the approximate plan drawn in `index.html`.
+
+**3D models:** `models.js` lists the walls, tables, and other objects in each
+space, estimated from photos. `viewer3d.js` draws them.
