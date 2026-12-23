@@ -61,6 +61,11 @@ for (const space of SITE.spaces) {
 
   const words = make("div", "", "words");
   words.append(make("h2", space.name), make("p", space.description));
+  if (space.note) {
+    const note = make("p", space.note);
+    note.className = "note";
+    words.append(note);
+  }
   if (space.details.length) {
     const list = make("dl");
     for (const [label, value] of space.details) {

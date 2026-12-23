@@ -372,10 +372,11 @@ function makeModelViewer(model) {
   };
   // Zoom in on one space, or show everything
   const viewButtons = {};
+  const viewParts = new Set([...model.hiddenFromAbove, ...Object.values(model.views).flatMap((view) => view.hide || [])]);
   function goTo(name) {
     currentView = name;
     for (const [key, button] of Object.entries(viewButtons)) button.setAttribute("aria-pressed", key === name);
-    for (const part of model.hiddenFromAbove) show(part, !model.views[name].hide?.includes(part));
+    for (const part of viewParts) show(part, !model.views[name].hide?.includes(part));
     moveTo(model.views[name]);
   }
   for (const [name, { name: text }] of Object.entries(model.views)) {

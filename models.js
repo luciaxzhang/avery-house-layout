@@ -23,7 +23,24 @@ const LETTERS = {
   K: [[0.4, 0, 0.4, 5.5], [0.4, 2.4, 2.6, 5.3], [0.9, 3, 2.7, 0.2]],
   T: [[0, 5.1, 3, 5.1], [1.5, 0, 1.5, 5.1]],
   E: [[0.4, 0, 0.4, 5.5], [0.4, 5.1, 2.7, 5.1], [0.4, 2.75, 2.3, 2.75], [0.4, 0.4, 2.7, 0.4]],
+  O: [[0.4, 0, 0.4, 5.5], [2.6, 0, 2.6, 5.5], [0.4, 5.1, 2.6, 5.1], [0.4, 0.4, 2.6, 0.4]],
+  R: [[0.4, 0, 0.4, 5.5], [0.4, 5.1, 2.6, 5.1], [2.6, 5.5, 2.6, 2.5], [0.4, 2.75, 2.6, 2.75], [1.2, 2.75, 2.7, 0]],
+  S: [[2.7, 5.1, 0.4, 5.1], [0.4, 5.5, 0.4, 2.75], [0.4, 2.75, 2.6, 2.75], [2.6, 2.75, 2.6, 0], [2.6, 0.4, 0.3, 0.4]],
+  U: [[0.4, 0, 0.4, 5.5], [2.6, 0, 2.6, 5.5], [0.4, 0.4, 2.6, 0.4]],
+  V: [[0.3, 5.5, 1.5, 0], [2.7, 5.5, 1.5, 0]],
+  Y: [[0.3, 5.5, 1.5, 2.75], [2.7, 5.5, 1.5, 2.75], [1.5, 0, 1.5, 2.75]],
 };
+
+// Plain lettering on a wall. A size of 1 makes letters 5.5 tall.
+function wallSign(m, text, centerX, y, z, size, color) {
+  [...text].forEach((letter, i) => {
+    if (letter === " ") return;
+    const left = centerX + ((i - (text.length - 1) / 2) * 3.9 - 1.5) * size;
+    for (const [x1, y1, x2, y2] of LETTERS[letter]) {
+      m.beam([left + x1 * size, y + y1 * size, z], [left + x2 * size, y + y2 * size, z], 0.7 * size, color);
+    }
+  });
+}
 
 function lightUpSign(m, text, centerX, z, spacing = 4.2) {
   [...text].forEach((letter, i) => {
@@ -140,21 +157,35 @@ function buildDiningHall(m) {
   m.cylinder(16.2, 0, 58, 0.8, 1, 2.8, "#3d4a4d"); // trash can
   m.box(20.4, 0, 58.7, 4.4, 3, 2.2, "#aeb8bb"); // dish drop
 
-  // Equipment table and speakers by the end wall
-  m.box(17, 2.2, 7, 17, 0.25, 2.6, WOOD);
-  for (const x of [9.5, 14, 20, 24.5]) m.box(x, 0, 7, 0.5, 2.2, 1.8, WOOD);
+  // Speakers by the end wall
   for (const x of [4.5, 30.5]) {
     m.box(x, 0, 4.5, 0.3, 3.6, 0.3, "#222222");
     m.box(x, 3.4, 4.5, 1.7, 3, 1.5, "#222222");
   }
 
-  // Round tables
-  for (const z of [16, 26.5, 37, 47.5]) {
-    for (const x of [7.5, 18, 28.5]) {
-      m.cylinder(x, 0, z, 0.5, 0.5, 2.2, WOOD);
-      m.cylinder(x, 2.2, z, 2.4, 2.4, 0.25, "#cf8a4b");
-      chairsAround(m, x, z, 3.3, 6, WOOD);
-    }
+  // Tables, from a description, so the numbers are approximate
+  const TOP = "#cf8a4b";
+  const roundTable = (x, z, radius, chairs) => {
+    m.cylinder(x, 0, z, 0.5, 0.5, 2.2, WOOD);
+    m.cylinder(x, 2.2, z, radius, radius, 0.25, TOP);
+    chairsAround(m, x, z, radius + 0.9, chairs, WOOD);
+  };
+  // `facing` is 1 or -1: which way along z (or x, if `sideways`) the chair's back is
+  const chair = (x, z, facing, sideways) => {
+    m.box(x, 0, z, 1.1, 1.3, 1.1, WOOD);
+    m.box(x, 1.3, z, 1.4, 0.2, 1.4, WOOD);
+    if (sideways) m.box(x + facing * 0.6, 1.4, z, 0.2, 1.7, 1.4, WOOD);
+    else m.box(x, 1.4, z + facing * 0.6, 1.4, 1.7, 0.2, WOOD);
+  };
+  for (const z of [18, 30.5, 43]) roundTable(18, z, 3.5, 8); // three big ones down the middle
+  for (const x of [6, 30]) for (const z of [15, 23.5, 32, 40.5, 48.5]) roundTable(x, z, 1.9, 4); // along both sides
+  m.box(18, 2.2, 7, 20, 0.25, 2.6, TOP); // long table at the end
+  for (const x of [9.5, 14, 22, 26.5]) m.box(x, 0, 7, 0.5, 2.2, 1.8, WOOD);
+  for (let x = 9.5; x <= 27; x += 2.4) for (const side of [-1, 1]) chair(x, 7 + side * 2.2, side);
+  for (const z of [29, 36.5, 44]) { // rectangular tables under the balcony, behind the columns
+    m.box(W + 2.8, 2.2, z, 1.9, 0.25, 5, TOP);
+    for (const end of [-2, 2]) m.box(W + 2.8, 0, z + end, 1.2, 2.2, 0.4, WOOD);
+    for (const side of [-1, 1]) for (const along of [-1.2, 1.2]) chair(W + 2.8 + side * 1.55, z + along, side, true);
   }
 }
 
@@ -251,7 +282,6 @@ function buildCourtyard(m) {
 
   // Outside of the dining hall wall, with its glass doors and upper windows
   m.wallX(-10, 50, UP, 24, 0, WALL);
-  m.wallX(50, D + 14, 0, 15, 0, WALL);
   for (const z of [8, 20, 32, 44]) {
     m.wallX(z - 3.2, z + 3.2, UP, UP + 8, 0.1, FRAME);
     for (const s of [-1.55, 1.55]) m.wallX(z + s - 1.35, z + s + 1.35, UP + 0.4, UP + 7.6, 0.2, "#f3d48a");
@@ -261,7 +291,7 @@ function buildCourtyard(m) {
   // Covered hall: arches to the courtyard on one side and Moore Walk on the other.
   // On the right it continues past the two-story building, which has windows there.
   const OUT = D + 14, END = W + 18, LEFT = -41;
-  m.floor(0, END, D, OUT, 0.05, "#9c4b38");
+  m.floor(LEFT, END, D, OUT, 0.05, "#9c4b38");
   m.arcade(0, W + 8, D, D + 2.5, 15, 7, "#f3e8d3");
   m.arcade(0, END, OUT - 2.5, OUT, 15, 8, "#f3e8d3");
   for (const x of [W + 11, W + 15]) m.wallZ(x - 1.2, x + 1.2, 4, 9, D + 0.1, FRAME);
@@ -270,12 +300,30 @@ function buildCourtyard(m) {
   }
   for (let i = 1; i < 8; i++) m.box(i * 10.25, 7, OUT - 2.8, 0.9, 1.8, 0.5, "#ffc44d"); // wall lights
   m.group("hallRoof"); // the "Hall roof" button hides this group
-  m.box(END / 2, 13.6, D + 7, END, 0.8, 9, "#d9cbb0");
-  for (let i = 1; i < 8; i++) m.box(i * 10.25, 12.6, D + 7, 1.2, 1, 9, "#e8dcc4");
+  m.box(END / 2 - 10.25, 13.6, D + 7, END + 20.5, 0.8, 9, "#d9cbb0");
+  m.box(LEFT + 10.25, 18.6, D + 7, 20.5, 0.8, 12, "#d9cbb0");
+  for (let i = -1; i < 8; i++) m.box(i * 10.25, 12.6, D + 7, 1.2, 1, 9, "#e8dcc4");
+  m.group("");
+
+  // The covered hall continues in front of the dining hall, past its curtained window,
+  // and ends at a taller block with the Avery House sign over its opening
+  m.group("hallFront"); // the "Hall by dining hall" button hides this group
+  const BLOCK = LEFT + 20.5, SIGN = LEFT + 10;
+  m.arcade(BLOCK, 0, OUT - 2.5, OUT, 15, 2, "#f3e8d3");
+  m.box(LEFT / 2, 0, D + 0.4, -LEFT, 15, 0.6, WALL);
+  m.box(-18, 3, D + 0.8, 13, 8, 0.3, FRAME);
+  for (let i = 0; i < 12; i++) m.box(-23.5 + i, 3.4, D + 1, 0.94, 7.2, i % 2 ? 0.4 : 0.2, i % 2 ? "#fbf3e4" : "#cdbda6");
+  for (const x of [-15.4, -5.1]) m.box(x, 7, D + 0.9, 0.9, 1.8, 0.5, "#ffc44d");
+  m.box(LEFT + 0.4, 0, D + 7, 0.8, 20, 14, WALL);
+  m.box(BLOCK, 15, D + 7, 0.8, 5, 14, WALL);
+  m.box(LEFT + 1.5, 0, OUT - 0.5, 3, 20, 3, WALL);
+  m.box(BLOCK - 1.75, 0, OUT - 0.5, 3.5, 20, 3, WALL);
+  m.box(SIGN, 10, OUT - 0.5, 14, 10, 3, WALL);
+  m.box(SIGN, 10, OUT + 1.05, 14, 2.6, 0.2, "#cdbfa6");
+  wallSign(m, "AVERY HOUSE", SIGN, 10.4, OUT + 1.25, 0.32, "#4a3529");
   m.group("");
 
   // Moore Walk: a wide brick path with grass, trees, and lamps
-  m.floor(LEFT, 0, D, OUT, 0, "#87a869");
   m.floor(END, EAST, D, OUT, 0, "#87a869");
   m.floor(LEFT, EAST, OUT, OUT + 5, 0, "#a5604f");
   m.floor(LEFT, EAST, OUT + 5, OUT + 8, 0, "#87a869");
@@ -515,18 +563,18 @@ const MODEL = {
   label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front, and the library beside the courtyard",
 
   // Buttons that hide a group of parts
-  toggles: { beams: "Roof beams", hallRoof: "Hall roof", upstairs: "Upper floor", event: "Hacktech letters" },
+  toggles: { beams: "Roof beams", hallRoof: "Hall roof", hallFront: "Hall by dining hall", upstairs: "Upper floor", event: "Hacktech letters" },
   hiddenFromAbove: ["beams", "hallRoof", "upstairs"],
 
   // Buttons that zoom in on a space. The names match the ids in content.js.
   views: {
     all: { name: "Everything", center: [27, 0, 20], distance: 238, turn: -0.12, tilt: 0.95 },
-    "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65 },
+    "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65, hide: ["hallFront", "hallRoof"] },
     courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
     library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["upstairs"] },
     kitchen: { name: "Kitchen", center: [-3, 0, -47], distance: 104, turn: 0, tilt: 1.35, hide: ["beams", "upstairs"] },
     fireplace: { name: "Fireplace room", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams", "upstairs"] },
-    "moore-walk": { name: "Moore Walk", center: [38, 4, 68], distance: 92, turn: -0.3, tilt: 0.4 },
+    "moore-walk": { name: "Moore Walk", center: [18, 4, 64], distance: 118, turn: -0.25, tilt: 0.4 },
   },
 
   // Name labels: [text, [x, y, z], views it shows in (every view if left out)]
@@ -553,8 +601,9 @@ const MODEL = {
     ["Sink", [27, 6, -65], ["kitchen"]],
     ["Dishwasher", [35.5, 7, -50], ["kitchen"]],
     ["Cleaning supplies", [-39, 7, -52], ["kitchen"]],
-    ["Covered hall", [12, 14, 57]],
+    ["Covered hall", [-4, 14, 57]],
     ["Moore Walk", [20, 0, 79]],
+    ["Avery House sign", [-31, 16, 66], ["moore-walk"]],
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
     ["Stairs", [-39, 11, 36], ["dining-hall"]],
     ["Balcony", [-39, 12, 6], ["dining-hall"]],
