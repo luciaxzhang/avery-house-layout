@@ -28,6 +28,8 @@ h1 { margin: 0; font-size: 1em; line-height: 1.05; letter-spacing: -0.03em; }
 h2 { margin: 0 0 10px; font-size: 1.6rem; line-height: 1.2; }
 p { margin: 0; max-width: 60ch; }
 header p { margin-top: 8px; max-width: none; font-size: 1.05rem; color: var(--muted); }
+address { margin-top: 6px; font-style: normal; }
+address a { color: inherit; text-underline-offset: 3px; }
 figure { margin: 0; }
 .note { margin-top: 10px; font-style: italic; }
 figcaption { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
