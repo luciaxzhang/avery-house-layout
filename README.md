@@ -16,5 +16,5 @@ a small copy still works; it just loads slower.
 **Add the real floor plan:** put the image in `images/floor-plan/` and set
 `floorPlan.image` in `content.js`. It replaces the approximate plan drawn in `index.html`.
 
-**3D models:** `models.js` lists the walls, tables, and other objects in each
-space, estimated from photos. `viewer3d.js` draws them.
+**3D model:** `models.js` lists the walls, tables, and other objects in each
+space, estimated from photos, plus the labels and the view for each space. `viewer3d.js` draws them.

@@ -47,6 +47,10 @@ if (SITE.floorPlan.image) {
   if (SITE.floorPlan.caption) plan.append(make("figcaption", SITE.floorPlan.caption));
 }
 
+const model = makeModelViewer(MODEL);
+if (model) document.getElementById("model").append(model);
+else document.querySelectorAll('#model, a[href="#model"]').forEach((element) => element.remove());
+
 for (const space of SITE.spaces) {
   const link = make("a", space.name, space.id);
   link.href = `#${space.id}`;
@@ -75,9 +79,14 @@ for (const space of SITE.spaces) {
   if (!space.photos.length) photos.append(make("p", "Photos coming soon", "empty"));
 
   section.append(words);
-  if (MODELS[space.id]) {
-    const model = makeModelViewer(MODELS[space.id]);
-    if (model) section.append(model);
+  if (model && MODEL.views[space.id]) {
+    const button = make("button", "See it in 3D", "see-3d");
+    button.type = "button";
+    button.onclick = () => {
+      document.getElementById("model").scrollIntoView();
+      model.goTo(space.id);
+    };
+    words.append(button);
   }
   section.append(photos);
   document.getElementById("spaces").append(section);

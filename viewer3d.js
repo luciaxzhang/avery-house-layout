@@ -2,12 +2,13 @@
 // It turns the shapes listed in models.js into triangles and lets you drag to turn.
 
 class Mesh {
-  constructor() { this.groups = { "": [] }; this.current = this.groups[""]; }
+  constructor() { this.groups = { "": [] }; this.current = this.groups[""]; this.move = null; }
   group(name) { this.current = this.groups[name] ??= []; }
 
   // A flat shape. It faces away from `ref`, or toward it when toward = true.
   // Only the facing side is drawn, which is why near walls disappear.
   poly(points, color, ref, toward = false) {
+    if (this.move) { points = points.map(this.move); ref = this.move(ref); }
     const [a, b, c] = points;
     const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]);
     let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -153,32 +154,36 @@ function makeModelViewer(model) {
   });
 
   const TOP = 1.55; // looking almost straight down
-  const view = { ...model.view, zoom: 1 };
+  const view = { zoom: 1 };
+  let currentView = "all";
+  const setCamera = ({ center, distance, turn, tilt }) => Object.assign(view, { center, distance, turn, tilt });
+  setCamera(model.views.all);
 
   function cameraMatrix() {
     const aspect = canvas.width / canvas.height;
-    const far = (model.distance / view.zoom) * Math.max(1, 1.35 / aspect);
+    const far = (view.distance / view.zoom) * Math.max(1, 1.35 / aspect);
     const f = 1 / Math.tan(0.35), near = 1, end = 600;
     const ct = Math.cos(view.turn), st = Math.sin(view.turn), cp = Math.cos(view.tilt), sp = Math.sin(view.tilt);
     const right = [ct, 0, -st], up = [-st * sp, cp, -ct * sp], back = [st * cp, sp, ct * cp];
-    const dot = (a) => a.reduce((sum, v, i) => sum + v * model.center[i], 0);
+    const dot = (a) => a.reduce((sum, v, i) => sum + v * view.center[i], 0);
     const A = (end + near) / (near - end), B = (2 * end * near) / (near - end);
     const z = [...back, -dot(back) - far];
     const rows = [[...right, -dot(right)].map((v) => v * f / aspect), [...up, -dot(up)].map((v) => v * f), z.map((v, i) => v * A + (i === 3 ? B : 0)), z.map((v) => -v)];
     return new Float32Array([0, 1, 2, 3].flatMap((column) => rows.map((row) => row[column])));
   }
 
-  // Name labels that follow points in the model: [text, x, y, z]
+  // Name labels that follow points in the model
   const stage = make("div", "", "stage");
   stage.append(canvas);
-  const labels = (model.labels || []).map(([text, ...point]) => {
+  const labels = model.labels.map(([text, point, views]) => {
     const element = make("span", text, "label");
     element.setAttribute("aria-hidden", "true");
     stage.append(element);
-    return { element, point };
+    return { element, point, views };
   });
   function placeLabels(m) {
-    for (const { element, point: [x, y, z] } of labels) {
+    for (const { element, point: [x, y, z], views } of labels) {
+      element.hidden = views ? !views.includes(currentView) : false;
       const [px, py, pw] = [0, 1, 3].map((row) => m[row] * x + m[row + 4] * y + m[row + 8] * z + m[row + 12]);
       element.style.left = `${(px / pw + 1) * 50}%`;
       element.style.top = `${(1 - py / pw) * 50}%`;
@@ -213,7 +218,31 @@ function makeModelViewer(model) {
     });
   }
 
+  // Glide to a new camera position, or jump there if the visitor prefers less motion.
+  let glide = 0;
+  function moveTo(target) {
+    cancelAnimationFrame(glide);
+    const from = { center: view.center, distance: view.distance / view.zoom, tilt: view.tilt, turn: view.turn };
+    view.zoom = 1;
+    from.turn = target.turn + Math.atan2(Math.sin(from.turn - target.turn), Math.cos(from.turn - target.turn)); // shortest way round
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setCamera(target); draw(); return; }
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const t = Math.min(1, (now - start) / 700), k = t * t * (3 - 2 * t);
+      const mix = (a, b) => a + (b - a) * k;
+      setCamera({
+        center: from.center.map((c, i) => mix(c, target.center[i])),
+        distance: mix(from.distance, target.distance), turn: mix(from.turn, target.turn), tilt: mix(from.tilt, target.tilt),
+      });
+      draw();
+      if (t < 1) glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  }
+
   function turnBy(dx, dy) {
+    cancelAnimationFrame(glide);
     view.turn += dx;
     view.tilt = Math.min(TOP, Math.max(0.12, view.tilt + dy));
     draw();
@@ -228,14 +257,21 @@ function makeModelViewer(model) {
     if (step) { event.preventDefault(); turnBy(...step); }
   };
 
-  const controls = make("div", "", "controls");
-  const addButton = (text, action) => {
+  const makeControls = (name) => {
+    const group = make("div", "", "controls");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", name);
+    return group;
+  };
+  const addButton = (group, text, action) => {
     const button = make("button", text);
     button.type = "button";
-    button.onclick = () => { action(button); draw(); };
-    controls.append(button);
+    button.onclick = () => { action(); draw(); };
+    group.append(button);
     return button;
   };
+  const spaces = makeControls("Zoom in on a space"), controls = makeControls("Change the view");
+
   // Parts that can be hidden with a button
   const toggles = {};
   const show = (name, visible) => {
@@ -243,18 +279,34 @@ function makeModelViewer(model) {
     toggles[name].part.visible = visible;
     toggles[name].button.setAttribute("aria-pressed", visible);
   };
-  addButton("3D view", () => { Object.assign(view, model.view, { zoom: 1 }); show("beams", true); });
-  addButton("From above", () => { Object.assign(view, { turn: 0, tilt: TOP, zoom: 1 }); show("beams", false); });
-  addButton("Zoom in", () => { view.zoom = Math.min(3, view.zoom * 1.25); });
-  addButton("Zoom out", () => { view.zoom = Math.max(0.6, view.zoom / 1.25); });
-  for (const [name, text] of Object.entries(model.toggles || {})) {
+  // Zoom in on one space, or show everything
+  const viewButtons = {};
+  function goTo(name) {
+    currentView = name;
+    for (const [key, button] of Object.entries(viewButtons)) button.setAttribute("aria-pressed", key === name);
+    for (const part of model.hiddenFromAbove) show(part, !model.views[name].hide?.includes(part));
+    moveTo(model.views[name]);
+  }
+  for (const [name, { name: text }] of Object.entries(model.views)) {
+    viewButtons[name] = addButton(spaces, text, () => goTo(name));
+    viewButtons[name].setAttribute("aria-pressed", name === currentView);
+  }
+
+  addButton(controls, "From above", () => {
+    for (const part of model.hiddenFromAbove) show(part, false);
+    moveTo({ ...model.views[currentView], turn: 0, tilt: TOP });
+  });
+  addButton(controls, "Zoom in", () => { view.zoom = Math.min(3, view.zoom * 1.25); });
+  addButton(controls, "Zoom out", () => { view.zoom = Math.max(0.6, view.zoom / 1.25); });
+  for (const [name, text] of Object.entries(model.toggles)) {
     const part = parts.find((item) => item.name === name);
-    toggles[name] = { part, button: addButton(text, () => show(name, !part.visible)) };
+    toggles[name] = { part, button: addButton(controls, text, () => show(name, !part.visible)) };
     show(name, true);
   }
 
   new ResizeObserver(draw).observe(canvas);
   const figure = make("figure", "", "model");
-  figure.append(stage, controls, make("figcaption", `${model.caption} Drag to turn it.`));
+  figure.append(spaces, stage, controls, make("figcaption", `${model.caption} Drag to turn it.`));
+  figure.goTo = goTo;
   return figure;
 }

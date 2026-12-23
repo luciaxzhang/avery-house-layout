@@ -9,7 +9,7 @@
 
 const SITE = {
   title: "Avery House Layout",
-  intro: "Photos, 3D models, and a floor plan of the dining hall, outer courtyard, kitchen area, and the arches along Moore Walk.",
+  intro: "Photos, a 3D model, and a floor plan of the dining hall, outer courtyard, kitchen area, and the arches along Moore Walk.",
 
   floorPlan: {
     // Put your real plan in images/floor-plan/ and write its path here,
@@ -60,11 +60,11 @@ const SITE = {
     {
       id: "moore-walk",
       name: "Arches and Moore Walk",
-      description: "This is all one connected area. A covered hall runs between the courtyard and Moore Walk, with arches opening onto each. Moore Walk is a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The hall has a tile floor, a beamed ceiling, and wall lights.",
+      description: "This is all one connected area. A covered hall runs between the courtyard and Moore Walk, with arches along both sides. You can walk through to the courtyard at the middle arch, next to the small steps. The other arches have a low ledge. Moore Walk is a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The hall has a tile floor, a beamed ceiling, and wall lights.",
       details: [],
       photos: [
         { src: "images/moore-walk/avery-front.jpg", caption: "The outside of Avery House, with the arches stretching along Moore Walk" },
-        { src: "images/moore-walk/arches-day.jpg", caption: "The arches from Moore Walk, with the courtyard behind them" },
+        { src: "images/moore-walk/arches-day.jpg", caption: "The arches from Moore Walk. The one on the left is the way through to the courtyard." },
         { src: "images/moore-walk/hacktech-sign-in.jpg", caption: "Hacktech sign-in under the arches. Sponsors usually set up on the other side." },
         { src: "images/moore-walk/hacktech-check-in-table.jpg", caption: "Hacktech check-in, looking along the covered hall" },
         { src: "images/moore-walk/hacktech-sponsor-booth.jpg", caption: "A Hacktech sponsor booth in the same hall" },
