@@ -69,7 +69,6 @@ const SITE = {
         { src: "images/moore-walk/hacktech-check-in-table.jpg", caption: "Hacktech check-in, looking along the covered hall" },
         { src: "images/moore-walk/hacktech-sponsor-booth.jpg", caption: "A Hacktech sponsor booth in the same hall" },
         { src: "images/moore-walk/hacktech-evening-table.jpg", caption: "Hacktech check-in at night in the covered hall, with the courtyard steps behind" },
-        { src: "images/moore-walk/arcade-inside.jpg", caption: "Farther along the same covered hall" },
         { src: "images/moore-walk/arches-event.jpg", caption: "The arches from outside, during Hacktech" },
         { src: "images/moore-walk/arched-walkway.jpg", caption: "Arched walkway at dusk" },
         { src: "images/moore-walk/moore-walk-morning.jpg", caption: "Moore Walk with the moon low in the sky" },
