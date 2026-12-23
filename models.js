@@ -263,16 +263,37 @@ function buildFireplaceRoomAndKitchen(m) {
   m.box(-26.5, 0, -20, 29, UP, 20, KITCHEN);
   m.box(-11.5, 0, -36, 59, UP, 12, KITCHEN);
 
-  // Fireplace room: slate floor, fireplace on the kitchen side, small round tables
-  m.box(3, 0, -20, 30, UP, 20, "#7f8078");
-  m.box(3, UP, -29.3, 30, 9, 0.8, CREAM);
-  m.box(3, UP, -28.4, 8, 9, 1.2, "#fbf6ea");
-  m.box(3, UP, -27.7, 4, 3.2, 0.3, FRAME);
-  m.box(3, UP + 3.8, -27.6, 6, 0.4, 1, "#cdbfa6");
-  for (const [x, z] of [[-8, -24], [-5, -17.5], [12, -24], [13, -17.5]]) {
+  // Fireplace room, from the one photo of it. Facing the fireplace, the balcony is on the right.
+  const RIGHT = 18, WHITE = "#fbf6ea", SLATE = "#7f8078", TRIM = "#cdbfa6", RAIL = "#4f7168";
+  m.box(3, 0, -20, 30, UP, 20, SLATE);
+  m.box(3, UP, -29.3, 30, 17, 0.8, CREAM);
+  m.wallX(-29, -10, UP, UP + 17, RIGHT, CREAM, true);
+
+  // Arched fireplace with a screen above it
+  m.box(1, UP, -28.4, 9, 9, 1.2, WHITE);
+  m.disc(1, UP + 0.8, -27.75, 3.4, TRIM);
+  m.disc(1, UP + 0.8, -27.7, 2.2, FRAME);
+  m.box(1, UP, -27.4, 9, 0.8, 1.6, SLATE);
+  m.box(1, UP + 6, -27.7, 3.4, 2.2, 0.3, FRAME);
+
+  // Mural and foosball table
+  m.box(9.2, UP + 3.6, -28.8, 6.4, 3, 0.3, "#c9576b");
+  m.box(9.2, UP + 3.6, -28.7, 3, 1.4, 0.3, "#6fa65a");
+  m.box(9.2, UP + 1.6, -26.8, 4.4, 0.9, 2.2, "#66757a");
+  for (const x of [7.4, 11]) m.box(x, UP, -26.8, 0.4, 1.6, 1.8, FRAME);
+
+  // Doorway under the balcony
+  m.box(RIGHT - 0.1, UP, -20, 0.3, 7, 6, "#a9a497");
+
+  // Balcony with a railing, along the right wall
+  m.box(RIGHT - 3, UP + 9, -19.5, 6, 1.4, 19, WHITE);
+  m.box(RIGHT - 6, UP + 13.4, -19.5, 0.5, 0.3, 19, WOOD);
+  for (let z = -28.8; z < -10; z += 1.25) m.box(RIGHT - 6, UP + 10.4, z, 0.15, 3, 0.15, RAIL);
+
+  for (const [x, z] of [[-8, -24], [-4, -17], [4, -21], [8, -14.5]]) {
     m.cylinder(x, UP, z, 0.3, 0.3, 2.3, WOOD);
-    m.cylinder(x, UP + 2.3, z, 1.5, 1.5, 0.2, "#cf8a4b");
-    chairsAround(m, x, z, 2.2, 3, WOOD, UP);
+    m.cylinder(x, UP + 2.3, z, 1.5, 1.5, 0.2, "#6d7f7c");
+    chairsAround(m, x, z, 2.2, 3, "#cf8a4b", UP);
   }
 }
 
@@ -289,7 +310,7 @@ const MODEL = {
     all: { name: "Everything", center: [20, 0, 29], distance: 212, turn: -0.12, tilt: 0.95 },
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65 },
     courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
-    kitchen: { name: "Fireplace and kitchen", center: [-8, 2, -22], distance: 90, turn: 0.1, tilt: 1.1, hide: ["beams"] },
+    kitchen: { name: "Fireplace and kitchen", center: [-3, 6, -22], distance: 64, turn: -0.3, tilt: 0.85, hide: ["beams"] },
     "moore-walk": { name: "Moore Walk", center: [38, 4, 68], distance: 92, turn: -0.3, tilt: 0.4 },
   },
 
@@ -304,6 +325,7 @@ const MODEL = {
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
     ["Stairs", [-39, 11, 36], ["dining-hall"]],
     ["Balcony", [-39, 12, 6], ["dining-hall"]],
+    ["Balcony", [15, 16, -14], ["kitchen"]],
     ["Doors to courtyard", [0, 7, 20], ["dining-hall"]],
   ],
 
