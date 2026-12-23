@@ -37,7 +37,7 @@ const SITE = {
     {
       id: "courtyard",
       name: "Outer courtyard",
-      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. A few steps join its two levels, and covered walkways run along the building. String lights hang along the walkway, and there's room for a projector screen on event nights.",
+      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. A few steps join its two levels, and covered walkways run along the building. There's room for a projector screen on event nights.",
       details: [],
       photos: [
         { src: "images/courtyard/courtyard-from-above.jpg", caption: "The courtyard and arches from above" },
