@@ -93,6 +93,8 @@ dd { margin: 0; }
 /* 3D models */
 .model canvas { display: block; width: 100%; height: min(50vh, 380px); background: #dfe8eb; cursor: grab; touch-action: pan-y; }
 .model canvas:active { cursor: grabbing; }
+.stage { position: relative; overflow: hidden; }
+.label { position: absolute; transform: translate(-50%, -50%); padding: 1px 7px; background: var(--paper); font-size: 0.8rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .controls button { padding: 6px 12px; border: 2px solid var(--ink); background: none; color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
 .controls button:hover, .controls button[aria-pressed="true"] { background: var(--color); }

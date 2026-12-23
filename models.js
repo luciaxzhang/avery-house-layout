@@ -19,6 +19,7 @@ const MODELS = {
   "dining-hall": {
     caption: "Dining hall model. Sizes and table positions are estimates. The stairs lead up to a balcony that wraps around to the kitchen end. The blue frame marks the door to the kitchen.",
     label: "3D model of the dining hall: round tables, glass doors on the left, a staircase on the right leading up to a wraparound balcony, a curtained window between two paintings on the end wall",
+    labels: [["Stairs", 39, 9, 14], ["Balcony", 12, 11, 56], ["To kitchen", 30.5, 4, 60], ["To courtyard", 0, 5, 30]],
     center: [20, 9, 30],
     distance: 98,
     view: { turn: -0.5, tilt: 0.6 },
@@ -128,11 +129,12 @@ const MODELS = {
   },
 
   courtyard: {
-    caption: "Outer courtyard model. Sizes are estimates. The covered hall runs between the courtyard and Moore Walk, the brick path at the front. The wall on the left is the dining hall, and the blue area at the back marks the general kitchen area.",
+    caption: "Outer courtyard model. Sizes are estimates. The covered hall runs between the courtyard and Moore Walk, the brick path at the front. The wall on the left is the dining hall, and the blue block at the back marks roughly where the kitchen is, not its real shape.",
     label: "3D model of the courtyard: tree and covered walkway at the back, two-story building on the right, dining hall wall on the left, covered hall with arches on both sides at the front, and Moore Walk with trees and lamps outside it",
     toggle: "Hall roof",
-    center: [40, 0, 40],
-    distance: 162,
+    labels: [["Kitchen area", -2, 6, -24], ["Dining hall", 0, 8, 42], ["Covered hall", 41, 15, 57], ["Moore Walk", 41, 0, 78]],
+    center: [40, 0, 34],
+    distance: 176,
     view: { turn: -0.35, tilt: 0.62 },
     build(m) {
       const W = 64, D = 50, UP = 2; // the left side is a couple of feet higher

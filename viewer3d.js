@@ -168,6 +168,23 @@ function makeModelViewer(model) {
     return new Float32Array([0, 1, 2, 3].flatMap((column) => rows.map((row) => row[column])));
   }
 
+  // Name labels that follow points in the model: [text, x, y, z]
+  const stage = make("div", "", "stage");
+  stage.append(canvas);
+  const labels = (model.labels || []).map(([text, ...point]) => {
+    const element = make("span", text, "label");
+    element.setAttribute("aria-hidden", "true");
+    stage.append(element);
+    return { element, point };
+  });
+  function placeLabels(m) {
+    for (const { element, point: [x, y, z] } of labels) {
+      const [px, py, pw] = [0, 1, 3].map((row) => m[row] * x + m[row + 4] * y + m[row + 8] * z + m[row + 12]);
+      element.style.left = `${(px / pw + 1) * 50}%`;
+      element.style.top = `${(1 - py / pw) * 50}%`;
+    }
+  }
+
   let queued = false;
   function draw() {
     if (queued) return;
@@ -180,7 +197,9 @@ function makeModelViewer(model) {
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniformMatrix4fv(gl.getUniformLocation(program, "camera"), false, cameraMatrix());
+      const camera = cameraMatrix();
+      placeLabels(camera);
+      gl.uniformMatrix4fv(gl.getUniformLocation(program, "camera"), false, camera);
       for (const part of parts) {
         if (!part.visible) continue;
         gl.bindBuffer(gl.ARRAY_BUFFER, part.buffer);
@@ -232,6 +251,6 @@ function makeModelViewer(model) {
 
   new ResizeObserver(draw).observe(canvas);
   const figure = make("figure", "", "model");
-  figure.append(canvas, controls, make("figcaption", `${model.caption} Drag to turn it.`));
+  figure.append(stage, controls, make("figcaption", `${model.caption} Drag to turn it.`));
   return figure;
 }
