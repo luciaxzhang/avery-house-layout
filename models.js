@@ -81,9 +81,9 @@ function buildDiningHall(m) {
   for (const z of [0.8, 12, 24, 36, 48, 59.2]) {
     m.box(0.6, 0, z, 1.2, EAVES, 1.6, CREAM);
     m.box(0.7, 0, z, 1.5, 4, 2, "#7b7d74");
+    m.box(1.4, 8, z, 0.5, 1.8, 0.8, "#ffc44d");
     m.box(W, 0, z, 1.6, EAVES, 1.8, CREAM);
     m.box(W, 0, z, 2, 4, 2.2, "#7b7d74");
-    m.box(1.4, 8, z, 0.5, 1.8, 0.8, "#ffc44d");
     m.box(W - 1.1, 8, z, 0.5, 1.8, 0.8, "#ffc44d");
   }
 
@@ -121,9 +121,24 @@ function buildDiningHall(m) {
   }
   m.group("");
 
-  // Kitchen door under the balcony, on the right when facing the paintings
-  for (const x of [28, 33]) m.box(x, 0, L, 0.6, 8, 0.6, "#3f7fb5");
-  m.box(30.5, 8, L, 5.6, 0.6, 0.6, "#3f7fb5");
+  // Under the balcony, from the courtyard side: double doors to the fireplace room,
+  // a rounded counter between the columns, and doors to the kitchen
+  for (const door of [6.4, 27.4]) {
+    m.box(door, 0, L - 0.2, 6.6, 7.6, 0.5, "#8d7b62");
+    for (const side of [-1.5, 1.5]) m.box(door + side, 0, L - 0.4, 2.8, 7.2, 0.5, "#efe3cd");
+  }
+  const counter = (x, z, length, turn) => {
+    m.box(x, 0, z, length, 4.2, 0.6, "#5c6660", turn);
+    m.box(x, 4.2, z, length, 0.3, 1.2, WOOD, turn);
+  };
+  counter(20.2, 55.2, 5.6, 0);
+  const ARC = 6, RADIUS = 3.8;
+  for (let i = 0; i < ARC; i++) {
+    const a = Math.PI + ((i + 0.5) / ARC) * (Math.PI / 2);
+    counter(17.5 + RADIUS * Math.cos(a), 59 + RADIUS * Math.sin(a), (RADIUS * Math.PI) / 2 / ARC + 0.2, a + Math.PI / 2);
+  }
+  m.cylinder(16.2, 0, 58, 0.8, 1, 2.8, "#3d4a4d"); // trash can
+  m.box(20.4, 0, 58.7, 4.4, 3, 2.2, "#aeb8bb"); // dish drop
 
   // Equipment table and speakers by the end wall
   m.box(17, 2.2, 7, 17, 0.25, 2.6, WOOD);
@@ -179,7 +194,7 @@ function buildCourtyard(m) {
     m.box(x, UP + 3.6, -7.6, 7.2, 0.3, 0.3, FRAME);
     for (let i = -3.5; i <= 3.5; i += 0.7) m.box(x + i, UP, -7.6, 0.18, 8, 0.25, FRAME);
   }
-  for (const x of [24.5]) {
+  for (const x of [24.5, 38.5]) {
     m.box(x, UP, -7.9, 6, 7, 0.3, FRAME);
     for (const s of [-1.45, 1.45]) m.box(x + s, UP + 0.4, -7.7, 2.5, 6.2, 0.2, GLASS);
   }
@@ -341,69 +356,96 @@ function buildLibrary(m) {
   }
 }
 
-// Kitchen, from a hand-drawn plan, so sizes are guesses. The open kitchen is behind the
-// dining hall; the inside kitchen runs behind the fireplace. Walls are cut low to see in.
+// Kitchen, from a hand-drawn plan and a description, so sizes are guesses. You walk in from
+// the foyer. The open kitchen runs behind the fireplace room, a skinny hall at its far end
+// leads to the dining hall, and the inside kitchen is at the back. Walls are cut low to see in.
 function buildKitchen(m) {
   const UP = 2, LEFT = -36, RIGHT = 32, WALL = "#ecdcc0", FLOOR = "#c4c3bb";
-  const STEEL = "#aeb8bb", DARK = "#3b4548", FRIDGE = "#d5dee1";
+  const STEEL = "#aeb8bb", DARK = "#3b4548", FRIDGE = "#d5dee1", TOP = "#e4e2da";
   const wall = (x0, x1, z0, z1) => m.box((x0 + x1) / 2, UP, (z0 + z1) / 2, x1 - x0, 4.5, z1 - z0, WALL);
-  m.box(-24, 0, -20, 24, UP, 20, FLOOR); // open kitchen
-  m.box(-2, 0, -46, 68, UP, 32, FLOOR); // inside kitchen
-  m.box(-39.5, 0, -36.5, 7, UP, 8, FLOOR); // cleaning supplies
-  m.box(35, 0, -34, 6, UP, 8, FLOOR); // dishwasher
+  const counter = (x, z, w, d) => {
+    m.box(x, UP, z, w, 3, d, STEEL);
+    m.box(x, UP + 3, z, w + 0.4, 0.25, d + 0.4, TOP);
+  };
+  m.box(-30, 0, -20, 12, UP, 20, FLOOR); // skinny hall
+  m.box(-4.5, 0, -38, 63, UP, 16, FLOOR); // open kitchen
+  m.box(-2, 0, -62, 68, UP, 32, FLOOR); // inside kitchen
+  m.box(12, 0, -81, 40, UP, 6, FLOOR); // the fridges and part of storage go back farther
+  m.box(-39.5, 0, -52.5, 7, UP, 8, FLOOR); // cleaning supplies
+  m.box(35, 0, -50, 6, UP, 8, FLOOR); // dishwasher
 
   // Outside walls, with a side door above the cleaning supplies
-  wall(LEFT - 0.6, LEFT, -30, -10);
-  wall(-27, -12, -10.6, -10);
-  wall(LEFT - 0.6, LEFT, -62, -48);
-  wall(LEFT - 0.6, LEFT, -42, -40);
-  wall(LEFT - 0.6, LEFT, -33, -30);
-  wall(-43, LEFT, -40.6, -40);
-  wall(-43, LEFT, -33, -32.4);
-  wall(-43.6, -43, -40.6, -32.4);
-  wall(LEFT - 0.6, RIGHT + 0.6, -62.6, -62);
-  wall(RIGHT, RIGHT + 0.6, -62, -38);
-  wall(RIGHT, 38, -38.6, -38);
-  wall(38, 38.6, -38.6, -29.4);
-  wall(RIGHT, 38, -30, -29.4);
+  wall(LEFT - 0.6, LEFT, -49, -10);
+  wall(LEFT, -30.7, -10.6, -10);
+  wall(LEFT - 0.6, LEFT, -78, -64);
+  wall(LEFT - 0.6, LEFT, -58, -56);
+  wall(-43, LEFT, -56.6, -56);
+  wall(-43, LEFT, -49, -48.4);
+  wall(-43.6, -43, -56.6, -48.4);
+  wall(LEFT - 0.6, -8, -78.6, -78);
+  wall(-8.6, -8, -84, -78.6);
+  wall(-8.6, RIGHT + 0.6, -84.6, -84);
+  wall(RIGHT, RIGHT + 0.6, -84, -54);
+  wall(RIGHT, 38, -54.6, -54);
+  wall(38, 38.6, -54.6, -45.4);
+  wall(27, 38, -46, -45.4);
+  wall(27, 27.6, -46, -30);
 
-  // Open kitchen: serving counter, then fryers and an oven along the back wall
-  m.box(-22, UP, -16, 15, 3, 2.6, STEEL);
-  m.box(-22, UP + 3, -16, 15.6, 0.25, 3, "#e4e2da");
-  for (const x of [-27, -22, -17]) m.box(x, UP + 3.25, -16, 3.4, 0.2, 1.8, DARK);
-  wall(-31, -12, -30.3, -29.7);
-  m.box(-28.8, UP, -28.1, 4, 3.2, 3, STEEL);
-  m.box(-24.4, UP, -28.1, 4, 5.2, 3, STEEL);
-  m.box(-24.4, UP + 1.4, -26.5, 3, 2.4, 0.2, DARK);
-  for (const x of [-20.2, -17.2, -14.2]) {
-    m.box(x, UP, -28.1, 2.8, 3.2, 3, STEEL);
-    m.box(x, UP + 3.2, -28.1, 2, 0.1, 2, "#a8772f");
+  // Between the hall and the fireplace room, behind the dish drop: not mapped, so filled in
+  m.box(-18, 0, -20, 12, UP + 4.5, 20, WALL);
+
+  // Skinny hall to the dining hall: drinks on one side, bagels and jam on the other
+  counter(-34.8, -20, 2.2, 15);
+  for (const z of [-24.5, -21, -17.5]) m.box(-35, UP + 3.25, z, 1.4, 2.2, 2.4, "#c9576b");
+  counter(-25.1, -20, 2, 15);
+  for (const z of [-25, -22, -19, -16]) m.box(-25.1, UP + 3.25, z, 1.3, 0.6, 1.8, "#d9a65c");
+
+  // Open kitchen: salad bar along the front wall, hot bar across from it, dessert at the far end
+  counter(-2.5, -32, 37, 2.6);
+  for (let x = -18; x < 15; x += 4.4) m.box(x, UP + 3.25, -32, 3.4, 0.2, 1.7, "#6fa65a");
+  counter(-3.5, -39.4, 35, 2.6);
+  for (let x = -18; x < 13; x += 5.8) m.box(x, UP + 3.25, -39.4, 4.4, 0.2, 1.7, DARK);
+  counter(-34.6, -37, 2.4, 11);
+  for (const z of [-40.5, -37, -33.5]) m.cylinder(-34.6, UP + 3.25, z, 0.9, 0.7, 0.8, "#e8b7c0");
+
+  // Behind the hot bar: a sink, ovens, and fryers. The way to the inside kitchen is at the left end.
+  wall(-26, 27, -46.3, -45.7);
+  m.box(-21.5, UP, -44.1, 7, 3.2, 3, STEEL);
+  m.box(-21.5, UP + 3.2, -44.1, 4.6, 0.1, 1.8, DARK);
+  for (const x of [-15, -10]) {
+    m.box(x, UP, -44.1, 4.8, 5.2, 3, STEEL);
+    m.box(x, UP + 1.4, -42.5, 3.6, 2.4, 0.2, DARK);
+  }
+  for (const x of [-4.5, 0.5, 5.5, 10.5, 15.5]) {
+    m.box(x, UP, -44.1, 4.8, 3.2, 3, STEEL);
+    m.box(x, UP + 3.2, -44.1, 3.4, 0.1, 2, "#a8772f");
   }
 
   // Inside kitchen: stoves on the other side of that wall, and a long counter
-  for (const x of [-27, -22.5, -18]) {
-    m.box(x, UP, -32, 4.3, 3.2, 3, STEEL);
-    for (const a of [-1.1, 1.1]) for (const b of [-0.75, 0.75]) m.cylinder(x + a, UP + 3.2, -32 + b, 0.5, 0.5, 0.12, DARK, 10);
+  for (let x = -17; x < 14; x += 4.7) {
+    m.box(x, UP, -48, 4.5, 3.2, 3, STEEL);
+    for (const a of [-1.1, 1.1]) for (const b of [-0.75, 0.75]) m.cylinder(x + a, UP + 3.2, -48 + b, 0.5, 0.5, 0.12, DARK, 10);
   }
-  m.box(-8, UP, -44, 36, 3, 4, STEEL);
-  m.box(-8, UP + 3, -44, 36.6, 0.25, 4.6, "#e4e2da");
+  counter(-1.5, -59, 37, 4);
 
   // Back rooms: office, storage, and fridges
   for (const [x0, x1, color] of [[LEFT, -18, "#d9c49a"], [-18, -3, "#cdbfa6"], [-3, 14, FRIDGE], [14, RIGHT, FRIDGE]]) {
-    m.box((x0 + x1) / 2, UP, -57, x1 - x0, 0.1, 10, color);
-    wall(x0, x0 + 1.5, -52.3, -51.7);
-    wall(x0 + 5, x1, -52.3, -51.7);
-    if (x1 !== RIGHT) wall(x1 - 0.3, x1 + 0.3, -62, -52);
+    const back = x0 < -3 ? -78 : -84;
+    m.box((x0 + x1) / 2, UP, (back - 68) / 2, x1 - x0, 0.1, -68 - back, color);
+    wall(x0, x0 + 1.5, -68.3, -67.7);
+    wall(x0 + 5, x1, -68.3, -67.7);
+    if (x1 !== RIGHT) wall(x1 - 0.3, x1 + 0.3, x1 < -3 ? -78 : -84, -68);
   }
-  m.box(-27, UP, -60, 7, 2.5, 2.6, WOOD); // desk
-  for (const x of [-14.5, -9]) m.box(x, UP, -60.6, 4.6, 5.5, 1.8, "#8f9a9d"); // storage shelves
-  for (const x of [1.5, 9, 18.5, 26.5]) m.box(x, UP, -60.6, 6, 5.5, 2, "#b9c9cf"); // fridge shelves
-  m.box(27, UP, -50.4, 6, 3, 2.4, STEEL); // sink
-  m.box(27, UP + 3, -50.4, 4, 0.1, 1.5, DARK);
+  m.box(-27, UP, -76, 7, 2.5, 2.6, WOOD); // desk
+  m.box(-5.5, UP, -81, 5, 0.1, 6, "#cdbfa6");
+  for (const [x, z] of [[-13.5, -76.6], [-5.6, -82.6]]) m.box(x, UP, z, 4.2, 5.5, 1.8, "#8f9a9d"); // storage shelves
+  for (const x of [1.5, 9, 18.5, 26.5]) m.box(x, UP, -82.6, 6, 5.5, 2, "#b9c9cf"); // fridge shelves
+  m.box(27, UP, -66.4, 6, 3, 2.4, STEEL); // sink
+  m.box(27, UP + 3, -66.4, 4, 0.1, 1.5, DARK);
 
-  for (const z of [-38.4, -34.4]) m.box(-41.4, UP, z, 1.6, 4, 3, "#7fa3b5"); // cleaning supplies
-  m.box(35.8, UP, -34, 3, 4, 5, STEEL); // dishwasher
-  m.box(35.8, UP + 4, -34, 2, 1.4, 3, DARK);
+  for (const z of [-54.4, -50.4]) m.box(-41.4, UP, z, 1.6, 4, 3, "#7fa3b5"); // cleaning supplies
+  m.box(35.8, UP, -50, 3, 4, 5, STEEL); // dishwasher
+  m.box(35.8, UP + 4, -50, 2, 1.4, 3, DARK);
 }
 
 function buildFireplaceRoom(m) {
@@ -412,7 +454,10 @@ function buildFireplaceRoom(m) {
   // Fireplace room, from the one photo of it. Facing the fireplace, the balcony is on the right.
   const RIGHT = 18, WHITE = "#fbf6ea", SLATE = "#7f8078", TRIM = "#cdbfa6", RAIL = "#4f7168";
   m.box(3, 0, -20, 30, UP, 20, SLATE);
-  m.box(3, UP, -29.3, 30, 17, 0.8, CREAM);
+  m.box(3, UP, -29.3, 30, 9, 0.8, CREAM);
+  m.group("upstairs");
+  m.box(3, UP + 9, -29.3, 30, 8, 0.8, CREAM);
+  m.group("");
   m.wallX(-29, -21, UP, UP + 17, RIGHT, CREAM, true);
   m.wallX(-21, -10, UP + 9, UP + 17, RIGHT, CREAM, true);
 
@@ -479,7 +524,7 @@ const MODEL = {
     "dining-hall": { name: "Dining hall", center: [-20, 8, 20], distance: 100, turn: -0.55, tilt: 0.65 },
     courtyard: { name: "Outer courtyard", center: [32, 0, 28], distance: 130, turn: -0.1, tilt: 0.9 },
     library: { name: "Library", center: [84, 2, 17], distance: 62, turn: 0.12, tilt: 1, hide: ["upstairs"] },
-    kitchen: { name: "Kitchen", center: [-3, 0, -37], distance: 88, turn: 0, tilt: 1.2, hide: ["beams", "upstairs"] },
+    kitchen: { name: "Kitchen", center: [-3, 0, -47], distance: 104, turn: 0, tilt: 1.35, hide: ["beams", "upstairs"] },
     fireplace: { name: "Fireplace room", center: [6, 4, -22], distance: 68, turn: 0.2, tilt: 1.05, hide: ["beams", "upstairs"] },
     "moore-walk": { name: "Moore Walk", center: [38, 4, 68], distance: 92, turn: -0.3, tilt: 0.4 },
   },
@@ -493,17 +538,21 @@ const MODEL = {
     ["Doors to courtyard", [73, 5, 23], ["library"]],
     ["Display case", [96, 13, 12], ["library"]],
     ["Fireplace room", [3, 2, -14], ["all", "courtyard", "kitchen", "fireplace"]],
-    ["Kitchen", [-10, 6, -46], ["all", "dining-hall", "courtyard", "fireplace"]],
-    ["Serving counter", [-22, 6, -15], ["kitchen"]],
-    ["Fryers and oven", [-20, 8, -26.5], ["kitchen"]],
-    ["Stoves", [-22.5, 6, -34], ["kitchen"]],
-    ["Counter", [-8, 6, -44], ["kitchen"]],
-    ["Office", [-27, 4, -56], ["kitchen"]],
-    ["Storage", [-10.5, 4, -56], ["kitchen"]],
-    ["Fridges", [14, 4, -56], ["kitchen"]],
-    ["Sink", [27, 6, -49], ["kitchen"]],
-    ["Dishwasher", [35.5, 7, -34], ["kitchen"]],
-    ["Cleaning supplies", [-39, 7, -36], ["kitchen"]],
+    ["Kitchen", [-5, 6, -52], ["all", "dining-hall", "courtyard", "fireplace"]],
+    ["Hot bar", [-3.5, 6, -39.4], ["kitchen"]],
+    ["Salad bar", [-3.5, 6, -32], ["kitchen"]],
+    ["Dessert", [-34, 6, -37], ["kitchen"]],
+    ["Drinks", [-35.5, 6, -20], ["kitchen"]],
+    ["Bagels and jam", [-22, 6, -17], ["kitchen"]],
+    ["Ovens and fryers", [-3, 6, -44.5], ["kitchen"]],
+    ["Stoves", [-3, 6, -50], ["kitchen"]],
+    ["Counter", [-1.5, 6, -60], ["kitchen"]],
+    ["Office", [-27, 4, -72], ["kitchen"]],
+    ["Storage", [-10.5, 4, -72], ["kitchen"]],
+    ["Fridges", [14, 4, -75], ["kitchen"]],
+    ["Sink", [27, 6, -65], ["kitchen"]],
+    ["Dishwasher", [35.5, 7, -50], ["kitchen"]],
+    ["Cleaning supplies", [-39, 7, -52], ["kitchen"]],
     ["Covered hall", [12, 14, 57]],
     ["Moore Walk", [20, 0, 79]],
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
@@ -515,6 +564,9 @@ const MODEL = {
     ["Kitchen doors", [22.5, 10, -25.5], ["fireplace"]],
     ["Restrooms", [32, 8, -21], ["fireplace"]],
     ["Doors to courtyard", [0, 7, 20], ["dining-hall"]],
+    ["Kitchen doors", [-27.4, 6, -10], ["dining-hall"]],
+    ["Fireplace room doors", [-6.4, 6, -10], ["dining-hall"]],
+    ["Dish drop", [-18.5, 1, -4], ["dining-hall"]],
   ],
 
   build(m) {
