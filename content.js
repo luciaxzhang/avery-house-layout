@@ -30,7 +30,7 @@ const SITE = {
       photos: [
         { src: "images/dining-hall/dining-hall-tables.jpg", caption: "Round tables under the wooden roof beams" },
         { src: "images/dining-hall/dining-hall-group.jpg", caption: "The end wall and staircase, seen from above" },
-        { src: "images/dining-hall/dining-hall-doors.jpg", caption: "Doors to the courtyard, with the balcony at left" },
+        { src: "images/dining-hall/courtyard-doors.jpg", caption: "Doors to the courtyard, with curtains on each side" },
         { src: "images/dining-hall/dining-hall-balcony.jpg", caption: "The balcony end of the room, set for a dinner" },
         { src: "images/dining-hall/dining-hall-dinner.jpg", caption: "A dinner event beside the courtyard doors" },
       ],
