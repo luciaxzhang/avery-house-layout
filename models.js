@@ -427,13 +427,12 @@ function buildLibrary(m) {
 
   // Display case on the right wall
   m.box(RIGHT - 0.7, 3.2, 12, 1, 4.6, 9, WOOD);
-  m.box(RIGHT - 1.9, 2.3, 13, 2, 0.2, 7, "#b9b6ac"); // side table
   for (const z of [9.9, 14.1]) m.box(RIGHT - 1.2, 3.6, z, 0.2, 3.8, 3.8, GLASS);
 
   // Everyday tables, as described by a resident (they get pushed back for events):
-  // two long ones end to end along the far wall, and four strips running across the room
+  // two long ones end to end, centered along the far wall, and four strips running across the room
   const TOP = "#c98a45", LEG = "#a86d34", CHAIR = "#7a3527";
-  for (const z of [22.1, 32]) {
+  for (const z of [13.05, 22.95]) {
     m.box(94, 2.4, z, 2.8, 0.3, 9.7, TOP);
     for (const a of [-1.1, 1.1]) for (const b of [-4.5, 4.5]) m.box(94 + a, 0, z + b, 0.4, 2.4, 0.4, LEG);
     for (const row of [-3.6, -1.2, 1.2, 3.6]) {
