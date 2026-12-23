@@ -130,7 +130,7 @@ function makeModelViewer(model) {
   if (!gl) return null;
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", `${model.label}. Use the arrow keys to turn it.`);
+  canvas.setAttribute("aria-label", `${model.label}. Use the arrow keys to turn it and the plus and minus keys to zoom.`);
 
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX_SHADER], [gl.FRAGMENT_SHADER, FRAGMENT_SHADER]]) {
@@ -154,17 +154,24 @@ function makeModelViewer(model) {
   });
 
   const TOP = 1.55; // looking almost straight down
-  const view = { zoom: 1 };
+  const HALF_VIEW = Math.tan(0.35); // half the height the camera sees, one unit away
+  const view = {};
   let currentView = "all";
+  const bigView = make("dialog", "", "big-model");
   const setCamera = ({ center, distance, turn, tilt }) => Object.assign(view, { center, distance, turn, tilt });
   setCamera(model.views.all);
 
-  function cameraMatrix() {
-    const aspect = canvas.width / canvas.height;
-    const far = (view.distance / view.zoom) * Math.max(1, 1.35 / aspect);
-    const f = 1 / Math.tan(0.35), near = 1, end = 600;
+  function cameraAxes() {
+    const aspect = canvas.clientWidth / canvas.clientHeight;
     const ct = Math.cos(view.turn), st = Math.sin(view.turn), cp = Math.cos(view.tilt), sp = Math.sin(view.tilt);
-    const right = [ct, 0, -st], up = [-st * sp, cp, -ct * sp], back = [st * cp, sp, ct * cp];
+    return {
+      aspect, far: view.distance * Math.max(1, 1.35 / aspect),
+      right: [ct, 0, -st], up: [-st * sp, cp, -ct * sp], back: [st * cp, sp, ct * cp],
+    };
+  }
+  function cameraMatrix() {
+    const { aspect, far, right, up, back } = cameraAxes();
+    const f = 1 / HALF_VIEW, near = 1, end = 900;
     const dot = (a) => a.reduce((sum, v, i) => sum + v * view.center[i], 0);
     const A = (end + near) / (near - end), B = (2 * end * near) / (near - end);
     const z = [...back, -dot(back) - far];
@@ -222,8 +229,7 @@ function makeModelViewer(model) {
   let glide = 0;
   function moveTo(target) {
     cancelAnimationFrame(glide);
-    const from = { center: view.center, distance: view.distance / view.zoom, tilt: view.tilt, turn: view.turn };
-    view.zoom = 1;
+    const from = { center: view.center, distance: view.distance, tilt: view.tilt, turn: view.turn };
     from.turn = target.turn + Math.atan2(Math.sin(from.turn - target.turn), Math.cos(from.turn - target.turn)); // shortest way round
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setCamera(target); draw(); return; }
     let start;
@@ -248,13 +254,98 @@ function makeModelViewer(model) {
     draw();
   }
 
-  canvas.onpointerdown = (event) => canvas.setPointerCapture(event.pointerId);
-  canvas.onpointermove = (event) => {
-    if (canvas.hasPointerCapture(event.pointerId)) turnBy(-event.movementX * 0.008, event.movementY * 0.006);
+  // Zoom toward the spot at (x, y) on the screen, so that spot stays put.
+  // Without a spot, zoom toward the middle.
+  const NEAREST = 14, FARTHEST = 380;
+  function zoomedAt(factor, x, y) {
+    const distance = Math.min(FARTHEST, Math.max(NEAREST, view.distance / factor));
+    const spot = x === undefined ? view.center : spotAt(x, y), k = distance / view.distance;
+    const center = view.center.map((c, i) => spot[i] + (c - spot[i]) * k);
+    return { ...view, distance, center: keepNear(center) };
+  }
+  const keepNear = ([x, y, z]) => [Math.min(100, Math.max(-45, x)), Math.min(20, Math.max(0, y)), Math.min(95, Math.max(-65, z))];
+  function zoomAt(factor, x, y) {
+    cancelAnimationFrame(glide);
+    setCamera(zoomedAt(factor, x, y));
+    draw();
+  }
+  // The point on the ground under a spot on the screen
+  function spotAt(x, y) {
+    const box = canvas.getBoundingClientRect(), { right, up, back, far, aspect } = cameraAxes();
+    const nx = ((x - box.left) / box.width * 2 - 1) * aspect * HALF_VIEW, ny = (1 - (y - box.top) / box.height * 2) * HALF_VIEW;
+    const eye = view.center.map((c, i) => c + back[i] * far);
+    const ray = right.map((r, i) => r * nx + up[i] * ny - back[i]);
+    const toGround = ray[1] < 0 ? (2 - eye[1]) / ray[1] : Infinity;
+    const reach = toGround > 0 && toGround < far * 2.5 ? toGround : far;
+    return eye.map((e, i) => e + ray[i] * reach);
+  }
+  function slideBy(dx, dy) {
+    cancelAnimationFrame(glide);
+    const { right, up, far } = cameraAxes(), unit = 2 * far * HALF_VIEW / canvas.clientHeight;
+    view.center = keepNear(view.center.map((c, i) => c + (up[i] * dy - right[i] * dx) * unit));
+    draw();
+  }
+
+  // Drag to turn, Shift-drag to slide, two fingers to pinch and slide, click to enlarge
+  const fingers = new Map();
+  let travelled = 0;
+  const middle = () => {
+    const [a, b] = [...fingers.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
   };
+  canvas.onpointerdown = (event) => {
+    if (event.button) return;
+    if (!fingers.size) travelled = 0;
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (fingers.size > 1) travelled = Infinity;
+    canvas.setPointerCapture(event.pointerId);
+  };
+  canvas.onpointermove = (event) => {
+    const last = fingers.get(event.pointerId);
+    if (!last) return;
+    const now = { x: event.clientX, y: event.clientY }, dx = now.x - last.x, dy = now.y - last.y;
+    travelled += Math.hypot(dx, dy);
+    if (fingers.size === 2) {
+      const before = middle();
+      fingers.set(event.pointerId, now);
+      const after = middle();
+      slideBy(after.x - before.x, after.y - before.y);
+      zoomAt(after.spread / before.spread, after.x, after.y);
+      return;
+    }
+    fingers.set(event.pointerId, now);
+    if (fingers.size > 2 || travelled < 5) return;
+    if (event.shiftKey) slideBy(dx, dy);
+    else turnBy(-dx * 0.008, dy * 0.006);
+  };
+  canvas.onpointercancel = (event) => fingers.delete(event.pointerId);
+  canvas.onpointerup = (event) => {
+    if (!fingers.delete(event.pointerId) || travelled >= 5) return;
+    if (bigView.open) moveTo(zoomedAt(2, event.clientX, event.clientY));
+    else enlarge();
+  };
+
+  // Touchpad: a pinch always zooms. Scrolling zooms only in the enlarged view, so
+  // that scrolling down the page still works. (Browsers report a pinch as Ctrl + wheel.)
+  canvas.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !bigView.open) return;
+    event.preventDefault();
+    const amount = Math.min(50, Math.max(-50, event.deltaY * (event.deltaMode ? 16 : 1)));
+    zoomAt(Math.exp(-amount * (event.ctrlKey ? 0.012 : 0.004)), event.clientX, event.clientY);
+  }, { passive: false });
+  // Safari reports touchpad pinches with its own events
+  let pinch = 1;
+  canvas.addEventListener("gesturestart", (event) => { event.preventDefault(); pinch = event.scale; });
+  canvas.addEventListener("gesturechange", (event) => {
+    event.preventDefault();
+    if (!fingers.size) zoomAt(event.scale / pinch, event.clientX, event.clientY);
+    pinch = event.scale;
+  });
+
   canvas.onkeydown = (event) => {
     const step = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[event.key];
     if (step) { event.preventDefault(); turnBy(...step); }
+    if ("+=-".includes(event.key) && !event.metaKey && !event.ctrlKey) zoomAt(event.key === "-" ? 1 / 1.2 : 1.2);
   };
 
   const makeControls = (name) => {
@@ -292,12 +383,13 @@ function makeModelViewer(model) {
     viewButtons[name].setAttribute("aria-pressed", name === currentView);
   }
 
+  const sizeButton = addButton(controls, "Enlarge", () => bigView.open ? bigView.close() : enlarge());
   addButton(controls, "From above", () => {
     for (const part of model.hiddenFromAbove) show(part, false);
     moveTo({ ...model.views[currentView], turn: 0, tilt: TOP });
   });
-  addButton(controls, "Zoom in", () => { view.zoom = Math.min(3, view.zoom * 1.25); });
-  addButton(controls, "Zoom out", () => { view.zoom = Math.max(0.6, view.zoom / 1.25); });
+  addButton(controls, "Zoom in", () => moveTo(zoomedAt(1.4)));
+  addButton(controls, "Zoom out", () => moveTo(zoomedAt(1 / 1.4)));
   for (const [name, text] of Object.entries(model.toggles)) {
     const part = parts.find((item) => item.name === name);
     toggles[name] = { part, button: addButton(controls, text, () => show(name, !part.visible)) };
@@ -305,8 +397,33 @@ function makeModelViewer(model) {
   }
 
   new ResizeObserver(draw).observe(canvas);
+  const HELP = "Click it to enlarge. Drag to turn it, or pinch to zoom in where you point.";
+  const help = make("p", HELP, "help");
   const figure = make("figure", "", "model");
-  figure.append(spaces, stage, controls, make("figcaption", `${model.caption} Drag to turn it.`));
+  figure.append(spaces, stage, controls, make("figcaption", model.caption), help);
   figure.goTo = goTo;
+
+  // Enlarged view: the same model, moved into a window that fills the screen
+  bigView.setAttribute("aria-label", "3D model");
+  function enlarge() {
+    const spot = make("div");
+    spot.style.height = `${figure.offsetHeight}px`; // keeps the page from jumping
+    figure.replaceWith(spot);
+    bigView.append(figure);
+    document.body.append(bigView);
+    bigView.showModal();
+    canvas.focus({ preventScroll: true });
+    sizeButton.textContent = "Close";
+    help.textContent = matchMedia("(pointer: coarse)").matches
+      ? "Pinch or tap a spot to zoom in. Drag to turn it, or use two fingers to slide."
+      : "Scroll or pinch to zoom in where you point, or click a spot. Drag to turn it, and hold Shift while dragging to slide.";
+    bigView.onclose = () => {
+      spot.replaceWith(figure);
+      bigView.remove();
+      sizeButton.textContent = "Enlarge";
+      help.textContent = HELP;
+      sizeButton.focus({ preventScroll: true });
+    };
+  }
   return figure;
 }

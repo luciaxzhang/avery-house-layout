@@ -49,18 +49,18 @@ const SITE = {
     {
       id: "library",
       name: "Library",
-      description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. It has four rectangular wood tables and a display case on the right-hand wall. At the north end are glass-front bookcases on both sides of a fireplace, where a projector screen comes down from the ceiling.",
-      details: [["Size", "About 900 square feet"], ["Seats", "24 at the tables, about 70 chairs in all"]],
+      description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. It has rectangular wood tables and a display case on the right-hand wall. At the north end are glass-front bookcases on both sides of a portrait, where a projector screen comes down from the ceiling.",
+      details: [],
       photos: [
-        { src: "images/library/library-tables.jpg", caption: "The library in 2026, facing the fireplace. From Avery House's rotation video" },
-        { src: "images/library/library-fireplace.jpg", caption: "The fireplace, bookcases, and podium. From Avery House's rotation video" },
+        { src: "images/library/library-tables.jpg", caption: "The library in 2026, facing the bookcases. From Avery House's rotation video" },
+        { src: "images/library/library-bookcases.jpg", caption: "The bookcases, portrait, and podium. From Avery House's rotation video" },
         { src: "images/library/library-dinner.jpg", caption: "An older photo of the library set for a dinner. Photo: Caltech Dining" },
       ],
     },
     {
       id: "kitchen",
       name: "Fireplace room and kitchen",
-      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. The kitchen is behind the fireplace, near the corner where the dining hall meets the courtyard. To the right of the fireplace room is a foyer, with the kitchen doors at the back and restrooms on the right. You can also reach the kitchen from the dining hall. [Kitchen in progress: photos coming soon. For now, the floor plan and 3D model only show roughly where it is.]",
+      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. An open doorway on its right leads to the foyer, which has the kitchen doors on a slanted wall at the back and restrooms on the right. The kitchen has two parts. The open kitchen, through the door from the dining hall, has a serving counter with fryers and an oven behind it. The inside kitchen runs behind the fireplace, with stoves, a long counter, a dishwasher, fridges, storage, and an office. [Kitchen photos are still in progress. Its layout here comes from a hand-drawn sketch.]",
       details: [],
       photos: [
         { src: "images/kitchen/fireplace-room.jpg", caption: "The fireplace room" },
