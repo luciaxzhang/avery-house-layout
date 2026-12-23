@@ -77,7 +77,7 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 20px
 dt { color: var(--muted); }
 dd { margin: 0; }
 
-.photos { display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.photos { display: grid; align-content: start; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .photos figcaption { margin-top: 6px; font-size: 0.88rem; line-height: 1.35; }
 .photo { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .photo img { display: block; width: 100%; }
@@ -130,6 +130,7 @@ dialog img { display: block; max-width: 100%; max-height: 74vh; margin: 12px aut
   .big-model .controls { flex-wrap: nowrap; overflow-x: auto; }
   .big-model .controls button { flex: none; }
   .photos { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .photos > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* an odd last photo fills its row */
   .space { grid-template-columns: 1fr; gap: 16px; margin-top: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
