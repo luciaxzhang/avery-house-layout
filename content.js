@@ -43,7 +43,6 @@ const SITE = {
         { src: "images/courtyard/courtyard-from-above.jpg", caption: "The courtyard and arches from above" },
         { src: "images/courtyard/courtyard-day.jpg", caption: "The courtyard in the daytime. Photo: Caltech" },
         { src: "images/courtyard/courtyard-arches.jpg", caption: "Looking past the tree toward the arches" },
-        { src: "images/courtyard/courtyard-umbrella.jpg", caption: "A table by the arches at night" },
         { src: "images/courtyard/courtyard-event.jpg", caption: "An event night with the projector screen set up" },
       ],
     },
@@ -53,7 +52,9 @@ const SITE = {
       description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. It has four rectangular wood tables and a display case on the right-hand wall. At the north end are glass-front bookcases on both sides of a fireplace, where a projector screen comes down from the ceiling.",
       details: [["Size", "About 900 square feet"], ["Seats", "24 at the tables, about 70 chairs in all"]],
       photos: [
-        { src: "images/library/library-dinner.jpg", caption: "The library set for a dinner. Photo: Caltech Dining" },
+        { src: "images/library/library-tables.jpg", caption: "The library in 2026, facing the fireplace. From Avery House's rotation video" },
+        { src: "images/library/library-fireplace.jpg", caption: "The fireplace, bookcases, and podium. From Avery House's rotation video" },
+        { src: "images/library/library-dinner.jpg", caption: "An older photo of the library set for a dinner. Photo: Caltech Dining" },
       ],
     },
     {
