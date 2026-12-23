@@ -292,13 +292,14 @@ function buildCourtyard(m) {
   m.box(MIDDLE, 0, 20, 24, UP, 60, WALL);
   m.move = ([x, y, z]) => [x, y + UP, z];
   m.box(MIDDLE, 0, -6, 24, 12, 8, WALL);
-  m.box(MIDDLE, 0, 44, 24, 12, 12, WALL);
+  m.box(MIDDLE, 0, 44, 24, 0.5, 12, WALL); // the rest is in "upstairs" so it can be hidden to show the library
   m.box(W + 8.3, 0, 18, 0.6, 12, 40, WALL);
   for (const z of [3, 13, 23, 33]) {
     m.box(W + 8.3, 0, z, 1, 7.5, 6, FRAME);
     for (const s of [-1.45, 1.45]) m.box(W + 8.3, 0.4, z + s, 1.3, 6.7, 2.5, "#f3d48a");
   }
   m.group("upstairs"); // the "Upper floor" button hides this group
+  m.box(MIDDLE, 0.5, 44, 24, 11.5, 12, WALL);
   m.box(MIDDLE, 12, 20, 24, 12, 60, WALL);
   m.wallX(-2, 38, 0, 12, EAST, WALL);
   for (const z of [3, 13, 23, 33]) {
@@ -328,7 +329,9 @@ function buildCourtyard(m) {
   m.floor(LEFT, END, D, OUT, 0.05, "#9c4b38");
   m.arcade(0, W + 8, D, D + 2.5, 15, 7, "#f3e8d3");
   m.arcade(0, END, OUT - 2.5, OUT, 15, 8, "#f3e8d3");
+  m.group("upstairs");
   for (const x of [W + 11, W + 15]) m.wallZ(x - 1.2, x + 1.2, 4, 9, D + 0.1, FRAME);
+  m.group("");
   for (let i = 0; i < 7; i++) { // only the arch by the steps is open; the others have a ledge
     if (i !== 3) m.box((i + 0.5) * (W + 8) / 7, 0, D + 1.25, 6.9, 2.8, 1.6, "#e2d2b4");
   }
@@ -388,7 +391,8 @@ function buildCourtyard(m) {
   }
 }
 
-// Avery Library: four tables, bookcases at the far end, and doors to the courtyard.
+// Avery Library: bookcases at one end, doors to the courtyard, two long tables
+// along the wall opposite the doors, and four strips of tables across the room.
 // Based on Caltech Dining's photo and room diagram, and Avery's 2026 rotation video.
 function buildLibrary(m) {
   const LEFT = 72.6, RIGHT = 96, NORTH = -2, CENTER = 84.5, SHELF = "#b5652f", WHITE = "#fbf6ea";
@@ -426,14 +430,25 @@ function buildLibrary(m) {
   m.box(RIGHT - 1.9, 2.3, 13, 2, 0.2, 7, "#b9b6ac"); // side table
   for (const z of [9.9, 14.1]) m.box(RIGHT - 1.2, 3.6, z, 0.2, 3.8, 3.8, GLASS);
 
-  // Four long tables with six chairs each
-  for (const x of [80, 89]) for (const z of [14, 25]) {
-    m.box(x, 2.4, z, 3.8, 0.3, 8, "#c98a45");
-    for (const a of [-1.3, 1.3]) for (const b of [-3.5, 3.5]) m.box(x + a, 0, z + b, 0.4, 2.4, 0.4, "#a86d34");
-    for (const side of [-1, 1]) for (const row of [-2.6, 0, 2.6]) {
-      m.box(x + side * 2.9, 1.4, z + row, 1.4, 0.2, 1.4, "#7a3527");
-      m.box(x + side * 2.9, 0, z + row, 1.1, 1.4, 1.1, "#7a3527");
-      m.box(x + side * 3.6, 1.5, z + row, 0.2, 1.7, 1.4, "#7a3527");
+  // Everyday tables, as described by a resident (they get pushed back for events):
+  // two long ones end to end along the far wall, and four strips running across the room
+  const TOP = "#c98a45", LEG = "#a86d34", CHAIR = "#7a3527";
+  for (const z of [22.1, 32]) {
+    m.box(94, 2.4, z, 2.8, 0.3, 9.7, TOP);
+    for (const a of [-1.1, 1.1]) for (const b of [-4.5, 4.5]) m.box(94 + a, 0, z + b, 0.4, 2.4, 0.4, LEG);
+    for (const row of [-3.6, -1.2, 1.2, 3.6]) {
+      m.box(91.9, 1.4, z + row, 1.4, 0.2, 1.4, CHAIR);
+      m.box(91.9, 0, z + row, 1.1, 1.4, 1.1, CHAIR);
+      m.box(91.2, 1.5, z + row, 0.2, 1.7, 1.4, CHAIR);
+    }
+  }
+  for (const z of [10, 17.5, 25, 32.5]) {
+    m.box(82, 2.4, z, 13, 0.3, 3, TOP);
+    for (const a of [-6.1, 0, 6.1]) for (const b of [-1.1, 1.1]) m.box(82 + a, 0, z + b, 0.4, 2.4, 0.4, LEG);
+    for (const side of [-1, 1]) for (const a of [-4.8, -1.6, 1.6, 4.8]) {
+      m.box(82 + a, 1.4, z + side * 2.3, 1.4, 0.2, 1.4, CHAIR);
+      m.box(82 + a, 0, z + side * 2.3, 1.1, 1.4, 1.1, CHAIR);
+      m.box(82 + a, 1.5, z + side * 3, 1.4, 1.7, 0.2, CHAIR);
     }
   }
 }

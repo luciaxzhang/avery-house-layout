@@ -56,7 +56,7 @@ const SITE = {
     {
       id: "library",
       name: "Library",
-      description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. It has rectangular wood tables and a display case on the right-hand wall. At the north end are glass-front bookcases on both sides of a portrait, where a projector screen comes down from the ceiling.",
+      description: "A meeting and study room on the east side of the courtyard, with four sets of doors opening onto the covered walkway. Two long wood tables sit together along the far wall, opposite the doors, and four strips of tables run across the room toward them. A display case is on the same wall. The tables get pushed back for events, as in some of these photos. At the north end are glass-front bookcases on both sides of a portrait, where a projector screen comes down from the ceiling.",
       details: [],
       photos: [
         { src: "images/library/library-tables.jpg", caption: "The library, facing the bookcases" },
