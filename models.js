@@ -277,7 +277,7 @@ function buildFireplaceRoomAndKitchen(m) {
 }
 
 const MODEL = {
-  caption: "Sizes are estimates from photos. The blue area marks roughly where the kitchen is, not its real shape. The light-up letters are only there for Hacktech.",
+  caption: "Sizes are estimates from photos. The kitchen is still in progress, so the blue area only marks roughly where it is. The light-up letters are only there for Hacktech.",
   label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front",
 
   // Buttons that hide a group of parts
@@ -298,7 +298,7 @@ const MODEL = {
     ["Dining hall", [-20, 3, 20], ["all", "courtyard", "kitchen", "moore-walk"]],
     ["Outer courtyard", [38, 3, 30], ["all", "dining-hall", "kitchen", "moore-walk"]],
     ["Fireplace room", [3, 2, -14], ["all", "courtyard", "kitchen"]],
-    ["Kitchen area", [-22, 3, -34], ["all", "dining-hall", "courtyard", "kitchen"]],
+    ["Kitchen [in progress]", [-22, 3, -34], ["all", "dining-hall", "courtyard", "kitchen"]],
     ["Covered hall", [12, 14, 57]],
     ["Moore Walk", [20, 0, 79]],
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
