@@ -73,7 +73,6 @@ const SITE = {
         { src: "images/moore-walk/arches-event.jpg", caption: "The arches from outside, during Hacktech" },
         { src: "images/moore-walk/arched-walkway.jpg", caption: "Arched walkway at dusk" },
         { src: "images/moore-walk/moore-walk-morning.jpg", caption: "Moore Walk with the moon low in the sky" },
-        { src: "images/moore-walk/moore-walk-sunset.jpg", caption: "Moore Walk at dusk" },
       ],
     },
   ],
