@@ -384,7 +384,7 @@ function makeModelViewer(model) {
     viewButtons[name].setAttribute("aria-pressed", name === currentView);
   }
 
-  const sizeButton = addButton(controls, "Enlarge", () => bigView.open ? bigView.close() : enlarge());
+  const sizeButton = addButton(controls, "Enlarge", enlarge);
   addButton(controls, "From above", () => {
     for (const part of model.hiddenFromAbove) show(part, false);
     moveTo({ ...model.views[currentView], turn: 0, tilt: TOP });
@@ -406,6 +406,9 @@ function makeModelViewer(model) {
 
   // Enlarged view: the same model, moved into a window that fills the screen
   bigView.setAttribute("aria-label", "3D model");
+  const closeButton = addButton(bigView, "×", () => bigView.close());
+  closeButton.className = "close";
+  closeButton.setAttribute("aria-label", "Close");
   function enlarge() {
     const spot = make("div");
     spot.style.height = `${figure.offsetHeight}px`; // keeps the page from jumping
@@ -414,14 +417,14 @@ function makeModelViewer(model) {
     document.body.append(bigView);
     bigView.showModal();
     canvas.focus({ preventScroll: true });
-    sizeButton.textContent = "Close";
+    sizeButton.hidden = true;
     help.textContent = matchMedia("(pointer: coarse)").matches
       ? "Pinch or tap a spot to zoom in. Drag to turn it, or use two fingers to slide."
       : "Scroll or pinch to zoom in where you point, or click a spot. Drag to turn it, and hold Shift while dragging to slide.";
     bigView.onclose = () => {
       spot.replaceWith(figure);
       bigView.remove();
-      sizeButton.textContent = "Enlarge";
+      sizeButton.hidden = false;
       help.textContent = HELP;
       sizeButton.focus({ preventScroll: true });
     };

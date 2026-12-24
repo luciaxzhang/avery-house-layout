@@ -106,7 +106,7 @@ dd { margin: 0; }
 .help { margin-top: 4px; font-size: 0.95rem; color: var(--muted); }
 .big-model { width: 96vw; height: 94vh; height: 94dvh; max-width: none; max-height: none; }
 .big-model .model { display: flex; flex-direction: column; height: 100%; }
-.big-model .controls:first-child { margin: 0 0 10px; }
+.big-model .controls:first-child { margin: 0 52px 10px 0; } /* leaves room for the X */
 .big-model .stage { flex: 1; min-height: 0; }
 .big-model .model canvas { position: absolute; inset: 0; height: 100%; cursor: zoom-in; touch-action: none; }
 .big-model figcaption { display: none; }
@@ -121,7 +121,9 @@ dd { margin: 0; }
 dialog { max-width: 94vw; max-height: 94vh; padding: 16px; border: 0; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: rgb(10 20 24 / 0.85); }
 dialog img { display: block; max-width: 100%; max-height: 74vh; margin: 12px auto; }
-#close { padding: 8px 16px; border: 2px solid var(--ink); background: none; color: inherit; font: inherit; cursor: pointer; }
+.close { display: block; width: 40px; height: 40px; margin-left: auto; padding: 0; border: 0; background: #c62828; color: #fff; font: 700 1.8rem/1 Arial, sans-serif; cursor: pointer; }
+.close:hover { background: #9f1c1c; }
+.big-model .close { position: absolute; top: 16px; right: 16px; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -131,6 +133,7 @@ dialog img { display: block; max-width: 100%; max-height: 74vh; margin: 12px aut
   .model canvas { height: 320px; }
   .label { padding: 0 4px; font-size: 0.68rem; }
   .big-model { padding: 10px; }
+  .big-model .close { top: 10px; right: 10px; }
   .big-model .controls { flex-wrap: nowrap; overflow-x: auto; }
   .big-model .controls button { flex: none; }
   .photos { grid-template-columns: 1fr 1fr; gap: 12px; }
