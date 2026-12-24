@@ -39,7 +39,7 @@ const SITE = {
     {
       id: "courtyard",
       name: "Outer courtyard",
-      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. The middle is lower than the sides. On the dining hall side, two sets of steps lead up, with a thin ramp running lengthwise between them. On the library side, wide steps with potted plants lead up to a raised walkway with pillars. A covered hall behind the arches leads out to Moore Walk. There's room for a projector screen on event nights.",
+      description: "A paved, open-air courtyard with a large shade tree, a row of tall arches, and wooden tables under umbrellas. The middle is lower than the sides. On the dining hall side, two sets of steps lead up, with a thin ramp running lengthwise between them. On the library side, wide steps with potted plants lead up to a raised walkway with pillars. A matching covered walkway runs along the dining hall. A covered hall behind the arches leads out to Moore Walk. There's room for a projector screen on event nights.",
       details: [],
       photos: [
         { src: "images/courtyard/courtyard-from-above.jpg", caption: "The courtyard and arches from above" },
@@ -77,7 +77,7 @@ const SITE = {
     {
       id: "moore-walk",
       name: "Arches and Moore Walk",
-      description: "This is all one connected area. A covered hall runs along Moore Walk, past the courtyard and the front of the dining hall, and its dining hall end has the Avery House sign over the opening. Beside the courtyard it has arches on both sides. You can walk through to the courtyard at the middle arch, next to the small steps. The other arches have a low ledge. Moore Walk is a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The hall has a tile floor, a beamed ceiling, and wall lights.",
+      description: "This is all one connected area. A covered hall runs along Moore Walk, past the courtyard and the front of the dining hall, and its dining hall end has the Avery House sign over the opening. Beside the courtyard it has arches on both sides. You can walk through to the courtyard at the middle arch, or at the last arch by the library, which leads to the short steps up to its walkway. The other arches have a low ledge. Moore Walk is a wide brick path lined with trees and lamps. During Hacktech, sign-in and sponsors usually set up under the arches, on opposite sides. The hall has a tile floor, a beamed ceiling, and wall lights.",
       details: [],
       photos: [
         { src: "images/moore-walk/avery-front.jpg", caption: "The dining hall end of the covered hall, with the Avery House sign and the arches stretching along Moore Walk" },

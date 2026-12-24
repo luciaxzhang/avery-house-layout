@@ -245,7 +245,7 @@ function buildCourtyard(m) {
   }
   for (const [x, z, size] of [[60.5, 36, 2.1], [60, 39.5, 2.3], [60.5, 43, 2]]) m.sphere(x, 1.2, z, size, "#5f8f4e");
   for (const [x, z] of [[37, 20], [44, 32], [54, 20], [37, 44], [54, 42]]) m.box(x, 0, z, 3, 0.06, 3, "#b7573f");
-  for (const [x, z] of [[8, 20], [16, 34], [8, 44]]) m.box(x, UP, z, 3, 0.06, 3, "#b7573f");
+  for (const [x, z] of [[13, 11], [14.5, 27.5], [13, 45]]) m.box(x, UP, z, 3, 0.06, 3, "#b7573f");
 
   // Planter and tree
   m.box(32, 0, 8, 20, UP, 11, "#cdbfa6");
@@ -327,6 +327,12 @@ function buildCourtyard(m) {
     m.wallX(z - 2.8, z + 2.8, 14, 20, 0.1, GLASS);
   }
 
+  // Covered walkway along that wall, like the one by the library
+  for (const z of [10, 20, 30, 40, 48.4]) {
+    for (const s of [-0.9, 0.9]) m.cylinder(8.2, UP, z + s, 0.55, 0.5, 8, "#e0c596");
+  }
+  m.slab([[9.6, 10.2, 5], [9.6, 10.2, 49.8], [0.3, 13.5, 49.8], [0.3, 13.5, 5]], 0.5, TILE_ROOF);
+
   // Covered hall: arches to the courtyard on one side and Moore Walk on the other.
   // On the right it continues past the library building, which has windows there.
   const OUT = D + 14, END = W + 18, LEFT = -41;
@@ -336,8 +342,8 @@ function buildCourtyard(m) {
   m.group("libraryWalls");
   for (const x of [W + 11, W + 15]) m.wallZ(x - 1.2, x + 1.2, 4, 9, D + 0.1, FRAME);
   m.group("");
-  for (let i = 0; i < 7; i++) { // only the arch by the steps is open; the others have a ledge
-    if (i !== 3) m.box((i + 0.5) * (W + 8) / 7, 0, D + 1.25, 6.9, 2.8, 1.6, "#e2d2b4");
+  for (let i = 0; i < 7; i++) { // the middle arch and the one by the library are open; the others have a ledge
+    if (i !== 3 && i !== 6) m.box((i + 0.5) * (W + 8) / 7, 0, D + 1.25, 6.9, 2.8, 1.6, "#e2d2b4");
   }
   for (let i = 1; i < 8; i++) m.box(i * 10.25, 7, OUT - 2.8, 0.9, 1.8, 0.5, "#ffc44d"); // wall lights
   m.group("hallRoof"); // the "Hall roof" button hides this group
@@ -386,7 +392,7 @@ function buildCourtyard(m) {
   m.group("");
 
   // Tables and umbrellas (the last two are on the higher, dining hall side)
-  for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [52, 41], [9, 20, UP], [9, 38, UP]]) {
+  for (const [x, z, y = 0] of [[40, 25], [52, 14], [52, 28], [40, 40], [52, 41], [14.5, 19, UP], [14.5, 36, UP]]) {
     m.cylinder(x, y, z, 0.3, 0.3, 2.3, DARK_WOOD);
     m.cylinder(x, y + 2.3, z, 2.1, 2.1, 0.2, "#7a5748");
     m.cylinder(x, y + 2.5, z, 0.12, 0.12, 5, DARK_WOOD);
@@ -661,6 +667,7 @@ const MODEL = {
     ["Moore Walk", [20, 0, 79]],
     ["Avery House sign", [-31, 16, 66], ["moore-walk"]],
     ["Way through", [34, 10, 64], ["courtyard", "moore-walk"]],
+    ["Way through", [67, 10, 64], ["courtyard"]],
     ["Stairs", [-39, 11, 36], ["dining-hall"]],
     ["Balcony", [-39, 12, 6], ["dining-hall"]],
     ["Balcony", [15, 14, -25], ["fireplace"]],
