@@ -34,6 +34,9 @@ const SITE = {
         { src: "images/dining-hall/dining-hall-stairs.jpg", caption: "The staircase and balcony" },
         { src: "images/dining-hall/dining-hall-balcony.jpg", caption: "The balcony end of the room, set for a dinner" },
         { src: "images/dining-hall/dining-hall-dinner.jpg", caption: "A dinner event beside the courtyard doors" },
+        { src: "images/dining-hall/dining-hall-evening.jpg", caption: "The tables and balcony in the evening" },
+        { src: "images/dining-hall/dining-hall-curtains.jpg", caption: "The curtained window, with the courtyard doors on the left" },
+        { src: "images/dining-hall/dining-hall-counter.jpg", caption: "The rounded counter, next to the doors to the fireplace room" },
       ],
     },
     {
@@ -51,6 +54,9 @@ const SITE = {
         { src: "images/courtyard/courtyard-toward-moore-walk.jpg", caption: "The arches from inside the courtyard, looking out to Moore Walk" },
         { src: "images/courtyard/courtyard-2016.jpg", caption: "The slanted corner and its balcony, back when the umbrellas were green" },
         { src: "images/courtyard/courtyard-event.jpg", caption: "An event night with the projector screen set up" },
+        { src: "images/courtyard/courtyard-ramp.jpg", caption: "The ramp at night, running between the two sets of steps" },
+        { src: "images/courtyard/library-steps.jpg", caption: "The short steps up to the library walkway, near the arches" },
+        { src: "images/courtyard/courtyard-covered-walkway.jpg", caption: "The covered walkway behind the tree, outside the foyer" },
       ],
     },
     {
@@ -67,11 +73,15 @@ const SITE = {
     {
       id: "kitchen",
       name: "Fireplace room and kitchen",
-      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, a foosball table, and a balcony above. An open doorway on its right leads to the foyer, which has the kitchen doors on a slanted wall at the back and restrooms on the right. The kitchen is behind the fireplace room, on the other side of a solid wall. Walking in from the foyer, the salad bar is on the left and the hot bar is on the right, with ovens and fryers behind it. Dessert is straight ahead. From there, a skinny hall on the left leads to the dining hall, with soda and other drinks on the right, next to dessert, and bagels, jam, and breakfast food on the left. The inside kitchen at the back has stoves, a long counter, a dishwasher, fridges, storage, and an office.",
-      note: "[Kitchen photos are still in progress. Its layout here comes from a hand-drawn sketch.]",
+      description: "The fireplace room is a tall lounge with an arched fireplace, slate floors, small round tables, wood cabinets by the fireplace, and a balcony above. An open doorway on its right leads to the foyer, which has the kitchen doors on a slanted wall at the back, restrooms on the right, and stairs just inside the courtyard doors. The kitchen is behind the fireplace room, on the other side of a solid wall. Walking in from the foyer, there is a serving counter and an ice cream freezer right by the door. The curved salad bar is on the left and the curved hot bar is on the right, with ovens and fryers behind it. Dessert is straight ahead, next to a glass-front fridge. From there, a skinny hall on the left leads to the dining hall, with soda and other drinks on the right, next to dessert, and bagels, jam, and breakfast food on the left. The inside kitchen at the back has stoves, a long counter, a dishwasher, fridges, storage, and an office.",
       details: [],
       photos: [
         { src: "images/kitchen/fireplace-room.jpg", caption: "The fireplace room" },
+        { src: "images/kitchen/fireplace-room-doors.jpg", caption: "The other side of the fireplace room, with the courtyard doors on the left and the dining hall through the curtains" },
+        { src: "images/kitchen/foyer.jpg", caption: "The foyer, with the stairs, the courtyard doors, and the way into the fireplace room on the right" },
+        { src: "images/kitchen/kitchen-entrance.jpg", caption: "Walking into the kitchen from the foyer: salad bar on the left, dessert straight ahead, and the hot bar on the right" },
+        { src: "images/kitchen/hot-bar.jpg", caption: "The hot bar, with the ovens behind it and the ice cream freezer in front" },
+        { src: "images/kitchen/salad-bar-and-drinks.jpg", caption: "Looking across from the hot bar: the salad bar on the left, and drinks along the hall to the dining hall" },
       ],
     },
     {
@@ -89,6 +99,9 @@ const SITE = {
         { src: "images/moore-walk/hacktech-evening-table.jpg", caption: "Hacktech check-in at night in the covered hall, with the courtyard steps behind" },
         { src: "images/moore-walk/arches-event.jpg", caption: "The arches from outside, during Hacktech" },
         { src: "images/moore-walk/arched-walkway.jpg", caption: "Arched walkway at dusk" },
+        { src: "images/moore-walk/covered-hall-night.jpg", caption: "Inside the covered hall at night, with arches on both sides beside the courtyard" },
+        { src: "images/moore-walk/hall-floor-logo.jpg", caption: "The library end of the covered hall, with the Avery triangle set into the floor" },
+        { src: "images/moore-walk/last-arch-garden.jpg", caption: "The plants beside the arches, from inside the courtyard" },
       ],
     },
   ],

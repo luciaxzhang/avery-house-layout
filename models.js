@@ -462,12 +462,12 @@ function buildLibrary(m) {
   }
 }
 
-// Kitchen, from a hand-drawn plan and a description, so sizes are guesses. You walk in from
+// Kitchen, from photos and a hand-drawn plan, so sizes are guesses. You walk in from
 // the foyer. The open kitchen runs behind the fireplace room, a skinny hall at its far end
 // leads to the dining hall, and the inside kitchen is at the back. Walls are cut low to see in.
 function buildKitchen(m) {
   const UP = 2, LEFT = -36, RIGHT = 32, WALL = "#ecdcc0", FLOOR = "#c4c3bb";
-  const STEEL = "#aeb8bb", DARK = "#3b4548", FRIDGE = "#d5dee1", TOP = "#e4e2da";
+  const STEEL = "#aeb8bb", DARK = "#3b4548", FRIDGE = "#d5dee1", TOP = "#e4e2da", GREEN = "#2f4a40";
   const wall = (x0, x1, z0, z1) => m.box((x0 + x1) / 2, UP, (z0 + z1) / 2, x1 - x0, 4.5, z1 - z0, WALL);
   const counter = (x, z, w, d) => {
     m.box(x, UP, z, w, 3, d, STEEL);
@@ -501,18 +501,45 @@ function buildKitchen(m) {
   m.box(-18, 0, -20, 12, UP + 4.5, 20, WALL);
 
   // Skinny hall to the dining hall: drinks on one side, bagels and jam on the other
-  counter(-34.8, -20, 2.2, 15);
-  for (const z of [-24.5, -21, -17.5]) m.box(-35, UP + 3.25, z, 1.4, 2.2, 2.4, "#c9576b");
+  for (const [z, color] of [[-26, "#c62828"], [-22.5, "#e0a13a"], [-19, DARK]]) m.box(-35, UP + 3.25, z, 1.4, 2.4, 2.8, color);
   counter(-25.1, -20, 2, 15);
   for (const z of [-25, -22, -19, -16]) m.box(-25.1, UP + 3.25, z, 1.3, 0.6, 1.8, "#d9a65c");
 
-  // Open kitchen: salad bar along the front wall, hot bar across from it, dessert at the far end
-  counter(-2.5, -32, 37, 2.6);
-  for (let x = -18; x < 15; x += 4.4) m.box(x, UP + 3.25, -32, 3.4, 0.2, 1.7, "#6fa65a");
-  counter(-3.5, -39.4, 35, 2.6);
-  for (let x = -18; x < 13; x += 5.8) m.box(x, UP + 3.25, -39.4, 4.4, 0.2, 1.7, DARK);
-  counter(-34.6, -37, 2.4, 11);
-  for (const z of [-40.5, -37, -33.5]) m.cylinder(-34.6, UP + 3.25, z, 0.9, 0.7, 0.8, "#e8b7c0");
+  // Open kitchen: salad bar along the front wall and hot bar across from it. Both are curved,
+  // with a tray rail in front (on the `side` people walk along) and a glass cover on top.
+  const curvedBar = (x0, x1, curve, side, food) => {
+    const COUNT = 12, at = (i) => [x0 + ((x1 - x0) * i) / COUNT, curve(i / COUNT)];
+    for (let i = 0; i < COUNT; i++) {
+      const [ax, az] = at(i), [bx, bz] = at(i + 1);
+      const x = (ax + bx) / 2, z = (az + bz) / 2, length = Math.hypot(bx - ax, bz - az) + 0.15, turn = Math.atan2(bz - az, bx - ax);
+      m.box(x, UP, z, length, 3, 2.6, GREEN, turn);
+      m.box(x, UP + 3, z, length, 0.25, 2.8, STEEL, turn);
+      m.box(x, UP + 3.25, z, length * 0.8, 0.1, 1.5, food, turn);
+      m.box(x, UP + 4.7, z + side * 0.7, length, 0.1, 0.9, GLASS, turn);
+      m.box(x, UP + 2.7, z + side * 1.9, length, 0.15, 0.7, STEEL, turn);
+      if (i % 3 === 0) m.box(ax + 0.2, UP + 3.2, az + side * 0.7, 0.15, 1.5, 0.15, STEEL);
+    }
+  };
+  curvedBar(-20, 10, (t) => -31.8 - 1.2 * Math.sin(Math.PI * t), -1, "#6fa65a");
+  curvedBar(-21, 14, (t) => -39.4 + 0.8 * Math.sin(2 * Math.PI * t), 1, DARK);
+  m.box(14.5, UP, -30.7, 4.5, 3, 1.4, GREEN); // shelf in the wall between the door and the salad bar
+
+  // One long counter at the far end: dessert here, then drinks down the skinny hall
+  m.box(-34.7, UP, -26.5, 2.4, 3, 28, GREEN);
+  m.box(-34.7, UP + 3, -26.5, 2.8, 0.25, 28, STEEL);
+  for (const z of [-38.5, -35.5, -32.5]) m.cylinder(-34.6, UP + 3.25, z, 0.9, 0.7, 0.8, "#e8b7c0");
+  m.box(-34.4, UP, -42.4, 2.8, 6.5, 3, STEEL); // glass-front fridge
+  m.box(-32.9, UP + 0.8, -42.4, 0.2, 5, 2.4, GLASS);
+
+  // By the foyer doors: a serving counter along the wall with an ice cream freezer in front,
+  // then a hand sink and a trash can
+  m.box(25.6, UP, -37.5, 2.4, 3, 8, GREEN);
+  m.box(25.6, UP + 3, -37.5, 2.6, 0.25, 8.2, STEEL);
+  for (const z of [-39.5, -36]) m.box(25.6, UP + 3.25, z, 1.7, 0.15, 2.6, "#d5dadb");
+  m.box(22.3, UP, -37.5, 2.6, 2.8, 5.5, "#2b8fd0");
+  m.box(22.3, UP + 2.8, -37.5, 2.3, 0.2, 5.1, "#dff1fa");
+  m.box(19.5, UP + 2.2, -45.2, 1.8, 0.7, 1.2, STEEL);
+  m.cylinder(23, UP, -44.6, 0.8, 1, 2.6, DARK);
 
   // Behind the hot bar: a sink, ovens, and fryers. The way to the inside kitchen is at the left end.
   wall(-26, 27, -46.3, -45.7);
@@ -574,11 +601,13 @@ function buildFireplaceRoom(m) {
   m.box(1, UP, -27.4, 9, 0.8, 1.6, SLATE);
   m.box(1, UP + 6, -27.7, 3.4, 2.2, 0.3, FRAME);
 
-  // Mural and foosball table
+  // Mural, and wood cabinets on wheels around the fireplace
   m.box(9.2, UP + 3.6, -28.8, 6.4, 3, 0.3, "#c9576b");
   m.box(9.2, UP + 3.6, -28.7, 3, 1.4, 0.3, "#6fa65a");
-  m.box(9.2, UP + 1.6, -26.8, 4.4, 0.9, 2.2, "#66757a");
-  for (const x of [7.4, 11]) m.box(x, UP, -26.8, 0.4, 1.6, 1.8, FRAME);
+  for (const x of [-6, -1.6, 2.8]) {
+    m.box(x, UP + 0.2, -25.2, 4, 2.7, 2, "#8a4326");
+    m.box(x, UP + 2.9, -25.2, 4.2, 0.2, 2.2, "#b9bdbb");
+  }
 
   // Slanted wall to the foyer, under the balcony, with an open doorway in it
   const side = Math.atan2(11, 2.5);
@@ -596,20 +625,25 @@ function buildFireplaceRoom(m) {
   m.box(RIGHT - 6, UP + 13.4, -19.5, 0.5, 0.3, 19, WOOD);
   for (let z = -28.8; z < -10; z += 1.25) m.box(RIGHT - 6, UP + 10.4, z, 0.15, 3, 0.15, RAIL);
 
-  // Foyer, through that doorway: kitchen doors on the slanted wall at the back, restrooms on the right
+  // Foyer, through that doorway: kitchen doors on the slanted wall at the back, restrooms on the
+  // right, and stairs going up to the right just inside the courtyard doors
   const FOYER = 25, DOOR = "#c9b48e", SLANT = -Math.PI / 4;
   const slanted = (along, out, y, w, h, d, color) =>
     m.box(22.5 + (along + out) * Math.SQRT1_2, y, -25.5 + (out - along) * Math.SQRT1_2, w, h, d, color, SLANT);
   m.box(FOYER, 0, -20, 14, UP, 20, "#8b9a86");
   m.solid([[18, UP, -21], [27, UP, -30], [18, UP, -30]], [[18, UP + 0.05, -21], [27, UP + 0.05, -30], [18, UP + 0.05, -30]], "#c4c3bb");
   m.box(29.5, UP, -29.3, 5, 9, 0.8, CREAM);
-  m.wallX(-29, -10, UP, UP + 9, FOYER + 7, CREAM, true);
+  m.wallX(-29, -17, UP, UP + 9, FOYER + 7, CREAM, true);
+  m.wallX(-12, -10, UP, UP + 9, FOYER + 7, CREAM, true);
+  for (let i = 0; i < 12; i++) m.box(28.5 + i, UP, -14.5, 1, (i + 1) * 0.75, 4.6, i % 2 ? "#4d5f5e" : "#5f7371");
+  m.beam([28, UP + 3.4, -16.9], [40, UP + 12, -16.9], 0.3, WOOD);
+  for (let i = 0; i < 12; i += 1.5) m.box(28.2 + i, UP + i * 0.72, -16.9, 0.15, 3.3, 0.15, RAIL);
   slanted(0, 0, UP, 12.7, 9, 0.6, CREAM);
   slanted(0, 0.3, UP, 6.6, 7.4, 0.3, FRAME);
   for (const s of [-1.55, 1.55]) slanted(s, 0.5, UP, 2.9, 7.1, 0.3, DOOR);
   m.box(FOYER + 6.9, UP, -22, 0.3, 7, 4, "#a9a497");
 
-  for (const [x, z] of [[-8, -24], [-4, -17], [4, -21], [8, -14.5]]) {
+  for (const [x, z] of [[-8.5, -19], [-2, -15.5], [4, -21], [8, -14.5]]) {
     m.cylinder(x, UP, z, 0.3, 0.3, 2.3, WOOD);
     m.cylinder(x, UP + 2.3, z, 1.5, 1.5, 0.2, "#6d7f7c");
     chairsAround(m, x, z, 2.2, 3, "#cf8a4b", UP);
@@ -617,7 +651,7 @@ function buildFireplaceRoom(m) {
 }
 
 const MODEL = {
-  caption: "Sizes are estimates from photos. The kitchen is from a hand-drawn sketch. The light-up letters are only there for Hacktech.",
+  caption: "Sizes are estimates from photos. The back of the kitchen is from a hand-drawn sketch. The light-up letters are only there for Hacktech.",
   label: "3D model of Avery House: the dining hall on the left, the outer courtyard on the right, the fireplace room and kitchen area behind them, and the covered hall and Moore Walk in front, and the library beside the courtyard",
 
   // Buttons that hide a group of parts
@@ -653,6 +687,7 @@ const MODEL = {
     ["Salad bar", [-3.5, 6, -32], ["kitchen"]],
     ["Dessert", [-34, 6, -37], ["kitchen"]],
     ["Drinks", [-35.5, 6, -20], ["kitchen"]],
+    ["Ice cream", [22.3, 7, -37.5], ["kitchen"]],
     ["Bagels and jam", [-22, 6, -17], ["kitchen"]],
     ["Ovens and fryers", [-3, 6, -44.5], ["kitchen"]],
     ["Stoves", [-3, 6, -50], ["kitchen"]],
@@ -674,6 +709,7 @@ const MODEL = {
     ["Fireplace doors", [7, 9, 0], ["fireplace"]],
     ["Foyer", [27, 3, -15], ["fireplace"]],
     ["Kitchen doors", [22.5, 10, -25.5], ["fireplace"]],
+    ["Stairs", [35, 12, -14.5], ["fireplace"]],
     ["Restrooms", [32, 8, -21], ["fireplace"]],
     ["Doors to courtyard", [0, 7, 20], ["dining-hall"]],
     ["Kitchen doors", [-27.4, 6, -10], ["dining-hall"]],
